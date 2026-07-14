@@ -1,54 +1,22 @@
 package com.ttt.web.controller;
 
-
-import com.ttt.domain.model.Game;
-import com.ttt.domain.service.GameService;
-import com.ttt.exceptions.GameOverException;
-import com.ttt.web.mapper.WebGameMapper;
 import com.ttt.web.model.GameAsList;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
-@RestController
-public class GameController {
+import java.util.List;
 
-    private GameService gameService;
-    private WebGameMapper mapper;
+public interface GameController {
 
-    public GameController(GameService gameService, WebGameMapper mapper) {
-        this.gameService = gameService;
-        this.mapper = mapper;
-    }
+    @GetMapping(value = "/getAllGames")
+    ResponseEntity<List<GameAsList>> getGamesList();
 
-    @GetMapping
-    public String welcomePage() {
-        return "<h1>Welcome to Tic Tac Toe!</h1>";
-    }
+    @GetMapping(value = "/getGameByUuid/{uuid}")
+    ResponseEntity<GameAsList> getGameByUuid(@PathVariable("uuid") String uuid);
 
     @PostMapping(value = "game/{uuid}")
-    public ResponseEntity<?> updateGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid) {
-        gameAsList.setUuid(uuid);
-
-        Game game = mapper.toGame(gameAsList);
-
-
-        try {
-            Game updatedGameAfterComputerMove = gameService.updateAndGetUpdatedGame(game);
-
-            GameAsList updatedGameAsList = mapper.toGameAsList(updatedGameAfterComputerMove);
-
-            ResponseEntity<GameAsList> response = new ResponseEntity<>(updatedGameAsList, HttpStatus.OK);
-
-            return response;
-        } catch (GameOverException e) {
-            ResponseEntity<String> response = new ResponseEntity<>("GAME OVER!", HttpStatus.OK);
-            return response;        // todo ap 6/10 who won?
-        }
-    }
-
-
-    // C        R       U       D
-    // POST     GET     PUT     DELETE
-
+    ResponseEntity<?> updateGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid);
 }

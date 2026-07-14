@@ -9,6 +9,15 @@ public class GameAsList {
 
     private String uuid;
     private List<List<String>> boardAsList;
+    private String message;
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
 
     public String getUuid() {
         return uuid;

@@ -2,9 +2,9 @@ package com.ttt.di;
 
 import com.ttt.datasource.mapper.GameEntityMapper;
 import com.ttt.datasource.repository.GameRepository;
-import com.ttt.datasource.repository.GameRepositoryImpl;
+import com.ttt.datasource.repository.impl.GameRepositoryImpl;
 import com.ttt.datasource.repository.GameStorage;
-import com.ttt.domain.service.GameService;
+import com.ttt.domain.service.impl.GameServiceImpl;
 import com.ttt.web.mapper.WebGameMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Configuration;
 public class SpringConfiguration {
 
     @Bean
-    public GameService gameService(GameRepository gameRepository) {
-        return new GameService(gameRepository);
+    public GameServiceImpl gameService(GameRepository gameRepository) {
+        return new GameServiceImpl(gameRepository);
     }
 
     @Bean
