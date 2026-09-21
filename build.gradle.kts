@@ -19,6 +19,9 @@ dependencies {
 // Source: https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-data-jpa
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa:4.1.0")
     implementation("org.springframework.boot:spring-boot-starter-web:4.1.0")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa:4.1.0")
+
+
 }
 
 tasks.test {

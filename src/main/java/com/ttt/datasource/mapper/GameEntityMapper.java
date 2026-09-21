@@ -8,17 +8,6 @@ import java.util.Arrays;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-//public class GameEntityMapper {
-//
-//
-//    public GameEntity toEntity(Game game) {
-//
-//
-//    }
-//
-//
-//}
-
 
 public class GameEntityMapper {
 

@@ -23,7 +23,6 @@ public class GameServiceImpl implements GameService {
     @Override
     public void saveGame(Game game) {
         gameRepository.saveGame(game);
-        //todo ap 3/10 validation
     }
 
 
@@ -120,7 +119,7 @@ public class GameServiceImpl implements GameService {
         Game gameFromRepository = gameRepository.getGameByUUID(game.getUUID());
 
         if (gameFromRepository == null) {
-            return true;    // fixme ap 4/10 verify all 0 except one cell?
+            return true;
         }
 
         int[][] matrix = game.getBoard().getMatrix();
@@ -132,7 +131,7 @@ public class GameServiceImpl implements GameService {
             for (int j = 0; j < matrix[i].length; j++) {
                 if (matrix[i][j] != matrixFromRepository[i][j]) {
                     if (matrix[i][j] == 0) {
-                        return false;  // todo ap 4/10 make sure ok
+                        return false;
                     }
 
                     numberOfDifferences++;
@@ -159,7 +158,7 @@ public class GameServiceImpl implements GameService {
 
         game.getBoard().setMatrix(matrixAfterComputerMove);
 
-        return game;    // todo ap 3/10 needed?
+        return game;
     }
 
     public int[][] makeBestMove(int[][] board, int player) {

@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-public class GameRepositoryImpl implements GameRepository {
+public class GameRepositoryImpl extends CrudRepository implements GameRepository {
 
     private GameStorage gameStorage;
     private GameEntityMapper mapper;
@@ -27,7 +27,7 @@ public class GameRepositoryImpl implements GameRepository {
     {
         GameEntity gameEntity = gameStorage.getGameEntityByUUID(uuid.toString());
 
-        if (gameEntity.getField() == null) return null; // fixme ap 4/10
+        if (gameEntity.getField() == null) return null;
 
         Game game = mapper.toGame(gameEntity);
         return game;

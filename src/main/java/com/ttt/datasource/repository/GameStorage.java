@@ -13,12 +13,6 @@ public class GameStorage {
 
     private Map<String, String> games = new ConcurrentHashMap<>();
 
-    // game1, game2, game3
-
-    // 777 - game1
-    // 888 - game2
-    // 999 - game3
-
     public GameEntity getGameEntityByUUID(String uuid)
     {
 

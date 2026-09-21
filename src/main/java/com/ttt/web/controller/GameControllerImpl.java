@@ -49,8 +49,6 @@ public class GameControllerImpl implements GameController {
         GameAsList gameAsList = mapper.toGameAsList(game);
 
         return new ResponseEntity<>(gameAsList, HttpStatus.OK);
-
-        // todo ap 5/10  no such game
     }
 
     @PostMapping(value = "game/{uuid}")

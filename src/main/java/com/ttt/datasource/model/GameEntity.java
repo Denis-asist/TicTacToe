@@ -3,7 +3,7 @@ package com.ttt.datasource.model;
 public class GameEntity {
 
     private String uuid;
-    private String field;       //   "1 0 1 0 0 -1 1 0 0"
+    private String field;
 
     public GameEntity(String uuid, String field) {
         this.uuid = uuid;
