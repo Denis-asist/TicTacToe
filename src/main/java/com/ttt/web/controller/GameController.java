@@ -2,10 +2,7 @@ package com.ttt.web.controller;
 
 import com.ttt.web.model.GameAsList;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,5 +15,8 @@ public interface GameController {
     ResponseEntity<GameAsList> getGameByUuid(@PathVariable("uuid") String uuid);
 
     @PostMapping(value = "game/{uuid}")
-    ResponseEntity<?> updateGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid);
+    ResponseEntity<?> updateAllGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid);
+
+    @PostMapping("/createNewGame")
+    ResponseEntity<?> createGame(@RequestParam(name = "isComputerGame") boolean isComputerGame, @RequestParam(name = "userUuid") String userUuid);
 }

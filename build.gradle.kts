@@ -20,6 +20,12 @@ dependencies {
 //    implementation("org.springframework.boot:spring-boot-starter-data-jpa:4.1.0")
     implementation("org.springframework.boot:spring-boot-starter-web:4.1.0")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa:4.1.0")
+    implementation("org.postgresql:postgresql:42.7.13")
+    // Source: https://mvnrepository.com/artifact/org.springframework.security/spring-security-web
+//    implementation("org.springframework.security:spring-security-web:7.1.1")
+
+
+//    implementation("org.springframework.boot:spring-boot-starter-security:4.2.0-M2")
 
 
 }

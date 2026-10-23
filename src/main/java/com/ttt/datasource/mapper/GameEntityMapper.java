@@ -15,7 +15,10 @@ public class GameEntityMapper {
         String uuid = game.getUUID().toString();
         String field = matrixToString(game.getBoard().getMatrix());
 
-        GameEntity entity = new GameEntity(uuid, field);
+        String symbolPlayer1 = game.getSymbolPlayer1().toString();
+        String symbolPlayer2 = game.getSymbolPlayer2().toString();
+
+        GameEntity entity = new GameEntity(uuid, field, game.getPlayer1(), game.getPlayer2(), symbolPlayer1, symbolPlayer2);
 
         return entity;
     }

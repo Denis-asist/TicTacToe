@@ -3,7 +3,6 @@ package com.ttt.datasource.repository.impl;
 import com.ttt.datasource.mapper.GameEntityMapper;
 import com.ttt.datasource.model.GameEntity;
 import com.ttt.datasource.repository.GameRepository;
-import com.ttt.datasource.repository.GameStorage;
 import com.ttt.domain.model.Game;
 
 import java.util.ArrayList;
@@ -11,25 +10,28 @@ import java.util.List;
 import java.util.UUID;
 
 
-public class GameRepositoryImpl extends CrudRepository implements GameRepository {
+public class GameRepositoryImpl implements GameRepository {
 
-    private GameStorage gameStorage;
+
+    private GameRepositoryPostgre gameRepositoryJpa;
     private GameEntityMapper mapper;
 
 
-    public GameRepositoryImpl(GameStorage gameStorage, GameEntityMapper mapper) {
-        this.gameStorage = gameStorage;
+    public GameRepositoryImpl(GameRepositoryPostgre gameRepositoryJpa, GameEntityMapper mapper) {
+        this.gameRepositoryJpa = gameRepositoryJpa;
         this.mapper = mapper;
     }
 
     @Override
     public Game getGameByUUID(UUID uuid)
     {
-        GameEntity gameEntity = gameStorage.getGameEntityByUUID(uuid.toString());
+        GameEntity gameEntity = gameRepositoryJpa.findById(uuid.toString()).orElse(null); // todo ap 6/10 null?
 
-        if (gameEntity.getField() == null) return null;
+        if (gameEntity == null) return null;
+        if (gameEntity.getField() == null) return null; // todo ap
 
         Game game = mapper.toGame(gameEntity);
+
         return game;
     }
 
@@ -38,12 +40,12 @@ public class GameRepositoryImpl extends CrudRepository implements GameRepository
 
         GameEntity gameEntity = mapper.toEntity(game);
 
-        gameStorage.saveGameEntity(gameEntity);
+        gameRepositoryJpa.save(gameEntity);
     }
 
     @Override
     public List<Game> getAllGames() {
-        List<GameEntity> gameEntities = gameStorage.getAllGames();
+        List<GameEntity> gameEntities = gameRepositoryJpa.findAll();
         List<Game> games = new ArrayList<>();
         for (GameEntity gameEntity : gameEntities) {
             Game game = mapper.toGame(gameEntity);

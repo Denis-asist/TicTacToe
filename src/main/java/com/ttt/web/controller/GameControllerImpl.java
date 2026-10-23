@@ -1,18 +1,22 @@
 package com.ttt.web.controller;
 
 
+import com.ttt.datasource.model.User;
 import com.ttt.domain.model.Game;
 import com.ttt.domain.service.GameService;
 import com.ttt.exceptions.GameOverException;
 import com.ttt.exceptions.WrongMoveException;
 import com.ttt.web.mapper.WebGameMapper;
+import com.ttt.web.model.Coords;
 import com.ttt.web.model.GameAsList;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 public class GameControllerImpl implements GameController {
@@ -23,6 +27,26 @@ public class GameControllerImpl implements GameController {
     public GameControllerImpl(GameService gameService, WebGameMapper mapper) {
         this.gameService = gameService;
         this.mapper = mapper;
+    }
+
+    // todo add to interface
+    @PostMapping("/createNewGame")
+        public ResponseEntity<?> createGame(@RequestParam(name = "isComputerGame") boolean isComputerGame, @RequestParam(name = "userUuid") String userUuid) {
+        UUID gameUuid = gameService.createGame(isComputerGame, UUID.fromString(userUuid));
+
+        return new ResponseEntity<>(gameUuid.toString(), HttpStatus.OK);
+    }
+
+
+    @PutMapping("/userJoinsGame")
+    public ResponseEntity<?> userJoinsGame(@RequestParam(name = "userUuid") String userUuid, @RequestBody GameAsList gameAsList) {
+
+
+        Game game = mapper.toGame(gameAsList);
+
+        gameService.userJoinsGame(userUuid, game);
+
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     @GetMapping(value = "/getAllGames")
@@ -51,9 +75,37 @@ public class GameControllerImpl implements GameController {
         return new ResponseEntity<>(gameAsList, HttpStatus.OK);
     }
 
+    @PostMapping(value = "game")
+    public ResponseEntity<?> updateGame(@RequestBody Coords coords) {
+        try {
+            Game updatedGameAfterComputerMove = gameService.updateAndGetUpdatedGame(coords);
+
+            GameAsList updatedGameAsList = mapper.toGameAsList(updatedGameAfterComputerMove);
+
+            return new ResponseEntity<>(updatedGameAsList, HttpStatus.OK);
+
+        } catch (GameOverException e) {
+            Game gameAfterGameOver = e.getGame();
+            GameAsList updatedGameAsList = mapper.toGameAsList(gameAfterGameOver);
+
+            if (e.getWinner() == 1) {
+                updatedGameAsList.setMessage("Вы выиграли!");
+            } else if (e.getWinner() == -1) {
+                updatedGameAsList.setMessage("Компьютер победил!");
+            } else if (e.getWinner() == 0) {
+                updatedGameAsList.setMessage("Ничья!");
+            }
+
+            return new ResponseEntity<>(updatedGameAsList, HttpStatus.OK);
+        } catch (WrongMoveException e) {
+            return new ResponseEntity<>("MOVE NOT ALLOWED!", HttpStatus.BAD_REQUEST);
+        }
+    }
+
+
     @PostMapping(value = "game/{uuid}")
     @Override
-    public ResponseEntity<?> updateGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid) {
+    public ResponseEntity<?> updateAllGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid) {
         gameAsList.setUuid(uuid);
 
         Game game = mapper.toGame(gameAsList);

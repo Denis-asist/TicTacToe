@@ -1,0 +1,63 @@
+package com.ttt.di.security;
+
+import com.ttt.domain.service.impl.AuthService;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.filter.GenericFilterBean;
+
+import java.io.IOException;
+import java.util.UUID;
+
+public class AuthFilter extends GenericFilterBean {
+
+    private final AuthService authService;
+
+    public AuthFilter(AuthService authService) {
+        this.authService = authService;
+    }
+
+    @Override
+    public void doFilter(ServletRequest request,
+                         ServletResponse response,
+                         FilterChain chain) throws IOException, ServletException {
+
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        HttpServletResponse httpResponse = (HttpServletResponse) response;
+
+
+        chain.doFilter(request, response);
+
+//
+//        if (((HttpServletRequest)request).getRequestURI().equals("/auth/sign-up") ||
+//                ((HttpServletRequest)request).getRequestURI().equals("/getAllGames")) {
+//            chain.doFilter(request, response);
+//            return;
+//        }
+//
+//        // Достаём заголовок Authorization: base64(login:password)
+//        String authHeader = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
+//
+//        // Валидируем логин и пароль через AuthService
+//        UUID userId = authService.authorize(authHeader);
+//
+//        if (userId == null) {
+//            // Валидация не прошла — возвращаем 401 и НЕ выполняем запрос
+//            httpResponse.setStatus(401);
+////            httpResponse.setContentType("application/json");
+////            httpResponse.setCharacterEncoding("UTF-8");
+////            httpResponse.getWriter().write(
+////                    "{\"error\":\"Unauthorized\",\"message\":\"Неверный логин или пароль\"}"
+////            );
+//            return;
+//        }
+//
+//        // Валидация прошла — прокидываем userId дальше и выполняем запрос
+//        httpRequest.setAttribute("userId", userId);
+//        chain.doFilter(request, response);
+    }
+}
