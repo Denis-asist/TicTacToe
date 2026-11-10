@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Крестики-нолики</title>
+  <style>
+    :root {
+      --bg1: #0f172a;
+      --bg2: #111827;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-2: #a78bfa;
+      --cell: rgba(255, 255, 255, 0.10);
+      --cell-hover: rgba(255, 255, 255, 0.16);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(96, 165, 250, 0.20), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(167, 139, 250, 0.20), transparent 35%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    .sidebar {
+      padding: 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .games-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+    }
+
+    .games-list li {
+      margin-bottom: 10px;
+    }
+
+    .game-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 12px;
+      transition: 0.2s ease;
+      word-break: break-word;
+    }
+
+    .game-item:hover {
+      background: rgba(255, 255, 255, 0.10);
+      transform: translateY(-1px);
+    }
+
+    .game-item.active {
+      border-color: rgba(96, 165, 250, 0.8);
+      background: rgba(96, 165, 250, 0.18);
+    }
+
+    .content {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(100%, 620px);
+      padding: 28px;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 16px;
+    }
+
+    input:focus {
+      border-color: rgba(96, 165, 250, 0.8);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: 600;
+    }
+
+    #sendBtn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+    }
+
+    #sendBtn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    #newGameBtn {
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    #newGameBtn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(82px, 1fr));
+      gap: 12px;
+      justify-content: center;
+      margin: 18px auto 20px;
+      width: min(100%, 320px);
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      font-size: 34px;
+      font-weight: 700;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: var(--cell);
+      color: #fff;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .cell:hover:not(:disabled) {
+      background: var(--cell-hover);
+      transform: translateY(-2px);
+    }
+
+    .cell:disabled {
+      cursor: default;
+      color: #fff;
+      opacity: 1;
+    }
+
+    .status {
+      margin-top: 6px;
+      font-weight: 700;
+      font-size: 16px;
+      color: #f8fafc;
+      text-align: center;
+      min-height: 24px;
+    }
+
+    .game-link {
+      margin-top: 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .game-link a {
+      color: #93c5fd;
+      text-decoration: none;
+    }
+
+    .game-link a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 20px;
+        border-radius: 20px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .board {
+        gap: 10px;
+      }
+
+      .cell {
+        border-radius: 14px;
+        font-size: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Текущие игры</h2>
+    <div class="muted">Выберите игру из списка</div>
+    <ul class="games-list" id="gamesList"></ul>
+  </aside>
+
+  <main class="content">
+    <section class="card">
+      <h1>Крестики-нолики</h1>
+      <input id="apiUrl" value="http://localhost:8080/game" />
+
+      <div class="controls">
+        <button id="sendBtn">Отправить ход</button>
+        <button id="newGameBtn" onclick="window.location.href='http://localhost:8080'">Новая игра</button>
+      </div>
+
+      <div class="board" id="board"></div>
+
+      <div class="status" id="status">Готово</div>
+      <div id="gameLink" class="game-link"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const boardEl = document.getElementById('board');
+const statusEl = document.getElementById('status');
+const gameLinkEl = document.getElementById('gameLink');
+const apiUrlEl = document.getElementById('apiUrl');
+const gamesListEl = document.getElementById('gamesList');
+
+let currentUuid = null;
+
+let board = [
+  [' ', ' ', ' '],
+  [' ', ' ', ' '],
+  [' ', ' ', ' ']
+];
+
+function getUuidFromUrl() {
+  const match = window.location.pathname.match(/^\/game\/([0-9a-fA-F-]+)$/);
+  return match ? match[1] : null;
+}
+
+function generateUuid() {
+  return crypto.randomUUID();
+}
+
+function getUserUuid() {
+  let userUuid = localStorage.getItem('userUuid');
+  if (!userUuid) {
+    userUuid = generateUuid();
+    localStorage.setItem('userUuid', userUuid);
+  }
+  return userUuid;
+}
+
+function ensureUuidInUrl() {
+  let uuid = getUuidFromUrl();
+  if (!uuid) {
+    uuid = generateUuid();
+    window.history.replaceState({}, '', `/game/${uuid}`);
+  }
+  return uuid;
+}
+
+function renderBoard() {
+  boardEl.innerHTML = '';
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const btn = document.createElement('button');
+      btn.className = 'cell';
+      btn.textContent = board[r][c];
+      btn.disabled = board[r][c] !== ' ';
+      btn.onclick = () => {
+        board = board.map(row => row.slice());
+        board[r][c] = 'X';
+        renderBoard();
+      };
+      boardEl.appendChild(btn);
+    }
+  }
+}
+
+function renderGamesList(games) {
+  gamesListEl.innerHTML = '';
+
+  games.forEach(game => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.className = 'game-item' + (game.uuid === currentUuid ? ' active' : '');
+    btn.textContent = game.name ? `${game.name} (${game.uuid})` : game.uuid;
+    btn.onclick = () => loadGame(game.uuid);
+    li.appendChild(btn);
+    gamesListEl.appendChild(li);
+  });
+}
+
+async function loadGamesList() {
+  try {
+    const res = await fetch("http://localhost:8080/getAllGames", { method: 'GET' });
+    const data = await res.json();
+    const games = Array.isArray(data) ? data : (data.games || []);
+    renderGamesList(games);
+  } catch (e) {
+    gamesListEl.innerHTML = '<li class="muted">Не удалось загрузить список игр</li>';
+  }
+}
+
+async function createNewGame() {
+  const baseUrl = apiUrlEl.value.replace(/\/$/, '').replace(/\/game$/, '');
+  const userUuid = getUserUuid();
+  const isComputerGame = false;
+
+  try {
+    statusEl.textContent = 'Создание игры...';
+
+    const url = `${baseUrl}/createNewGame?isComputerGame=${encodeURIComponent(isComputerGame)}&userUuid=${encodeURIComponent(userUuid)}`;
+    const res = await fetch(url, { method: 'POST' });
+
+    if (!res.ok) {
+      throw new Error('Create game failed');
+    }
+
+    const uuid = (await res.text()).trim();
+    currentUuid = uuid;
+    window.history.pushState({}, '', `/game/${currentUuid}`);
+
+    board = [
+      [' ', ' ', ' '],
+      [' ', ' ', ' '],
+      [' ', ' ', ' ']
+    ];
+
+    renderBoard();
+    gameLinkEl.textContent = `Игра: ${currentUuid}`;
+    statusEl.textContent = 'Новая игра создана';
+    await loadGamesList();
+  } catch (e) {
+    statusEl.textContent = 'Ошибка создания игры';
+  }
+}
+
+async function loadGame(uuid) {
+  try {
+    statusEl.textContent = 'Загрузка игры...';
+
+    const res = await fetch("/getGameByUuid/" + uuid, { method: 'GET' });
+    const data = await res.json();
+
+    currentUuid = uuid;
+    window.history.pushState({}, '', `/game/${currentUuid}`);
+
+    if (data && data.game) {
+      board = data.game;
+    } else if (data && data.boardAsList) {
+      board = data.boardAsList;
+    }
+
+    renderBoard();
+    loadGamesList();
+
+    gameLinkEl.textContent = `Игра: ${currentUuid}`;
+    statusEl.textContent = 'Игра загружена';
+  } catch (e) {
+    statusEl.textContent = 'Ошибка загрузки игры';
+  }
+}
+
+async function sendBoard() {
+  const baseUrl = apiUrlEl.value.replace(/\/$/, '');
+  currentUuid = currentUuid || ensureUuidInUrl();
+
+  const payload = { boardAsList: board };
+
+  try {
+    statusEl.textContent = 'Отправка...';
+
+    const res = await fetch(`${baseUrl}/${currentUuid}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    if (data && data.uuid) {
+      currentUuid = data.uuid;
+      window.history.pushState({}, '', `/game/${currentUuid}`);
+    }
+
+    if (data && data.message) {
+      statusEl.textContent = data.message;
+    } else {
+      statusEl.textContent = 'Ход отправлен';
+    }
+
+    if (data && data.boardAsList) {
+      board = data.boardAsList;
+    } else if (data && data.game) {
+      board = data.game;
+    }
+
+    renderBoard();
+    gameLinkEl.textContent = `Игра: ${currentUuid}`;
+    await loadGamesList();
+  } catch (e) {
+    statusEl.textContent = 'Ошибка запроса';
+  }
+}
+
+document.getElementById('sendBtn').addEventListener('click', sendBoard);
+document.getElementById('newGameBtn').addEventListener('click', createNewGame);
+
+currentUuid = ensureUuidInUrl();
+renderBoard();
+gameLinkEl.textContent = `Игра: ${currentUuid}`;
+loadGamesList();
+
+if (getUuidFromUrl()) {
+  loadGame(getUuidFromUrl());
+}
+</script>
+</body>
+</html>

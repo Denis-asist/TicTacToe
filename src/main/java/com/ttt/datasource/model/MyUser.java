@@ -1,11 +1,13 @@
 package com.ttt.datasource.model;
 
 import jakarta.persistence.*;
+
+import java.util.List;
 import java.util.UUID;
 
 @Entity
 @Table(name = "users")
-public class User {
+public class MyUser {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -17,13 +19,13 @@ public class User {
     @Column
     private String password;
 
-    @OneToOne
-    private GameEntity gameEntity;
+    @OneToMany
+    private List<GameEntity> gameEntities;
 
-    public User() {
+    public MyUser() {
     }
 
-    public User(String login, String password) {
+    public MyUser(String login, String password) {
         this.login = login;
         this.password = password;
     }

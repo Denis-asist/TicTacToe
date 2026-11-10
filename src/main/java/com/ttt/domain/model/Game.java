@@ -1,6 +1,6 @@
 package com.ttt.domain.model;
 
-import com.ttt.datasource.model.User;
+import com.ttt.datasource.model.MyUser;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -10,8 +10,8 @@ public class Game {
 
     private UUID uuid;
     private Board board;
-    private User player1;
-    private User player2;
+    private MyUser player1;
+    private MyUser player2;
     private Symbol symbolPlayer1;
     private Symbol symbolPlayer2;
     private boolean isComputerGame;
@@ -55,19 +55,19 @@ public class Game {
         return board;
     }
 
-    public User getPlayer1() {
+    public MyUser getPlayer1() {
         return player1;
     }
 
-    public void setPlayer1(User player1) {
+    public void setPlayer1(MyUser player1) {
         this.player1 = player1;
     }
 
-    public User getPlayer2() {
+    public MyUser getPlayer2() {
         return player2;
     }
 
-    public void setPlayer2(User player2) {
+    public void setPlayer2(MyUser player2) {
         this.player2 = player2;
     }
 

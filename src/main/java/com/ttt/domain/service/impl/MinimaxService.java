@@ -3,6 +3,7 @@ package com.ttt.domain.service.impl;
 import com.ttt.datasource.repository.GameRepository;
 import com.ttt.domain.model.Board;
 import com.ttt.domain.model.Game;
+import com.ttt.web.model.Coords;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -73,39 +74,54 @@ public class MinimaxService {
         return 0;
     }
 
-    public boolean isNextMoveOk(Game game) {
-        //Game gameFromRepository = gameRepositoryPostgre.getGameByUUID(game.getUUID());
-        Game gameFromRepository = (Game) gameRepository.getGameByUUID(game.getUUID());
+    public boolean isNextMoveOk(Game game, Coords coords) {
 
-        if (gameFromRepository == null) {
+        Board board = game.getBoard();
+        int[][] matrix = board.getMatrix();
+
+        int row = coords.getRow();
+        int col = coords.getCol();
+
+
+        if (matrix[row][col] == 0) {
             return true;
-        }
-
-        int[][] matrix = game.getBoard().getMatrix();
-        int[][] matrixFromRepository = gameFromRepository.getBoard().getMatrix();
-
-        int numberOfDifferences = 0;
-
-        for (int i = 0; i < matrix.length; i++) {
-            for (int j = 0; j < matrix[i].length; j++) {
-                if (matrix[i][j] != matrixFromRepository[i][j]) {
-                    if (matrix[i][j] == 0) {
-                        return false;
-                    }
-
-                    numberOfDifferences++;
-                    if (numberOfDifferences > 1) {
-                        return false;
-                    }
-                }
-            }
-        }
-
-        if (numberOfDifferences == 0) {
+        } else {
             return false;
         }
 
-        return true;
+
+
+
+        //Game gameFromRepository = gameRepositoryPostgre.getGameByUUID(game.getUUID());
+//        Game gameFromRepository = (Game) gameRepository.getGameByUUID(game.getUUID());
+
+//        if (gameFromRepository == null) {
+//            return true;
+//        }
+//
+//        int[][] matrix = game.getBoard().getMatrix();
+//        int[][] matrixFromRepository = gameFromRepository.getBoard().getMatrix();
+//
+//        int numberOfDifferences = 0;
+//
+//        for (int i = 0; i < matrix.length; i++) {
+//            for (int j = 0; j < matrix[i].length; j++) {
+//                if (matrix[i][j] != matrixFromRepository[i][j]) {
+//                    if (matrix[i][j] == 0) {
+//                        return false;
+//                    }
+//
+//                    numberOfDifferences++;
+//                    if (numberOfDifferences > 1) {
+//                        return false;
+//                    }
+//                }
+//            }
+//        }
+//
+//        if (numberOfDifferences == 0) {
+//            return false;
+//        }
 
     }
 

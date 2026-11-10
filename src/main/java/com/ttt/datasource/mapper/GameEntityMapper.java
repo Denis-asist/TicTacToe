@@ -3,6 +3,8 @@ package com.ttt.datasource.mapper;
 import com.ttt.datasource.model.GameEntity;
 import com.ttt.domain.model.Board;
 import com.ttt.domain.model.Game;
+import com.ttt.domain.model.GameStatus;
+import com.ttt.domain.model.Symbol;
 
 import java.util.Arrays;
 import java.util.UUID;
@@ -15,10 +17,20 @@ public class GameEntityMapper {
         String uuid = game.getUUID().toString();
         String field = matrixToString(game.getBoard().getMatrix());
 
-        String symbolPlayer1 = game.getSymbolPlayer1().toString();
-        String symbolPlayer2 = game.getSymbolPlayer2().toString();
+
+        //todo ap 5/10 minimax computer moves in center
+
+        // todo ap 6/10
+        String symbolPlayer1 = game.getSymbolPlayer1() == null ? null : game.getSymbolPlayer1().toString();
+        String symbolPlayer2 = (game.getSymbolPlayer2() == null) ? null : game.getSymbolPlayer2().toString();
+        boolean isComputerGame = game.isComputerGame();
+
+        String status = game.getStatus() == null ? null : game.getStatus().toString();
 
         GameEntity entity = new GameEntity(uuid, field, game.getPlayer1(), game.getPlayer2(), symbolPlayer1, symbolPlayer2);
+        entity.setStatus(status);
+        entity.setComputerGame(isComputerGame);
+
 
         return entity;
     }
@@ -33,6 +45,39 @@ public class GameEntityMapper {
         Game game = new Game();
         game.setBoard(board);
         game.setUUID(uuid);
+        game.setPlayer1(entity.getPlayer1());
+        game.setPlayer2(entity.getPlayer2());
+        game.setComputerGame(entity.isComputerGame());
+        game.setSymbolPlayer1(Symbol.valueOf(entity.getSymbolPlayer1()));
+        game.setSymbolPlayer2(Symbol.valueOf(entity.getSymbolPlayer2()));
+
+
+        GameStatus gameStatus = null;
+
+        if (entity.getStatus() != null) {
+
+            switch (entity.getStatus()) {
+                case "WAITING":
+                    gameStatus = GameStatus.WAITING;
+                    break;
+                case "TURN_PLAYER1":
+                    gameStatus = GameStatus.TURN_PLAYER1;
+                    break;
+                case "TURN_PLAYER2":
+                    gameStatus = GameStatus.TURN_PLAYER2;
+                    break;
+                case "VICTORY_PLAYER1":
+                    gameStatus = GameStatus.VICTORY_PLAYER1;
+                    break;
+                case "VICTORY_PLAYER2":
+                    gameStatus = GameStatus.VICTORY_PLAYER2;
+                    break;
+                case "DRAW":
+                    gameStatus = GameStatus.DRAW;
+                    break;
+            }
+        }
+        game.setStatus(gameStatus);
 
         return game;
     }

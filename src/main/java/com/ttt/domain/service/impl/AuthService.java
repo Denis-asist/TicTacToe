@@ -1,6 +1,6 @@
 package com.ttt.domain.service.impl;
 
-import com.ttt.datasource.model.User;
+import com.ttt.datasource.model.MyUser;
 import com.ttt.domain.service.UserService;
 import org.springframework.stereotype.Service;
 
@@ -42,16 +42,16 @@ public class AuthService {
         String login = decoded.substring(0, sep);
         String password = decoded.substring(sep + 1);
 
-        Optional<User> userOpt = userService.getUserByLogin(login);
+        Optional<MyUser> userOpt = userService.getUserByLogin(login);
         if (userOpt.isEmpty()) {
             return null;
         }
 
-        User user = userOpt.get();
-        if (!user.getPassword().equals(password)) {
+        MyUser myUser = userOpt.get();
+        if (!myUser.getPassword().equals(password)) {
             return null;
         }
 
-        return user.getId();
+        return myUser.getId();
     }
 }

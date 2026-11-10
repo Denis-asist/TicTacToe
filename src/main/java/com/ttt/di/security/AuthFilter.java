@@ -32,7 +32,10 @@ public class AuthFilter extends GenericFilterBean {
 
         chain.doFilter(request, response);
 
-//
+//      todo ap 8/10 включить, снять комменты
+
+
+
 //        if (((HttpServletRequest)request).getRequestURI().equals("/auth/sign-up") ||
 //                ((HttpServletRequest)request).getRequestURI().equals("/getAllGames")) {
 //            chain.doFilter(request, response);

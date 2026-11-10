@@ -1,6 +1,6 @@
 package com.ttt.domain.service.impl;
 
-import com.ttt.datasource.model.User;
+import com.ttt.datasource.model.MyUser;
 import com.ttt.datasource.repository.GameRepository;
 import com.ttt.datasource.repository.impl.UserRepository;
 import com.ttt.domain.model.Board;
@@ -9,13 +9,13 @@ import com.ttt.domain.model.GameStatus;
 import com.ttt.domain.model.Symbol;
 import com.ttt.domain.service.GameService;
 import com.ttt.exceptions.GameOverException;
+import com.ttt.exceptions.GameWaitingException;
 import com.ttt.exceptions.WrongMoveException;
-import com.ttt.datasource.repository.impl.GameRepositoryPostgre;
 import com.ttt.web.model.Coords;
-import com.ttt.web.model.GameAsList;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.UUID;
 
 
@@ -58,29 +58,22 @@ public class GameServiceImpl implements GameService {
         game.setComputerGame(true);
 
         // todo ap 4/10 optional validation
-        Optional<User> optionalUser = userRepository.findById(playerId);
-        User user = optionalUser.get();
+        Optional<MyUser> optionalUser = userRepository.findById(playerId);
+        MyUser myUser = optionalUser.get();
 
-        game.setPlayer1(user);
+        game.setPlayer1(myUser);
         game.setStatus(GameStatus.TURN_PLAYER1);
-        if (r.nextInt(1) == 0) {
-            game.setSymbolPlayer1(Symbol.X);
-            game.setSymbolPlayer2(Symbol.O);
-        } else {
-            game.setSymbolPlayer1(Symbol.O);
-            game.setSymbolPlayer2(Symbol.X);
-        }
+
+        game.setSymbolPlayer1(Symbol.X);
+        game.setSymbolPlayer2(Symbol.O);
 
         game.setUUID(UUID.randomUUID());
-
-        // todo ap 7/10 waiting computer game?
 
         Board board = new Board();
         int[][] matrix = new int[3][3];
         board.setMatrix(matrix);
 
         game.setBoard(board);
-        // todo ap 8/10 add players?
 
         gameRepository.saveGame(game);
         // todo ap 3/10 validate?
@@ -96,14 +89,14 @@ public class GameServiceImpl implements GameService {
 
         game.setUUID(UUID.randomUUID());
 
-        // todo ap 7/10 waiting computer game?
+        game.setSymbolPlayer1(Symbol.X);
+        game.setSymbolPlayer2(Symbol.O);
 
         Board board = new Board();
         int[][] matrix = new int[3][3];
         board.setMatrix(matrix);
 
         game.setBoard(board);
-        // todo ap 8/10 add players?
 
         gameRepository.saveGame(game);
         // todo ap 3/10 validate?
@@ -111,50 +104,102 @@ public class GameServiceImpl implements GameService {
         return game.getUUID();
     }
 
+
+    // todo ap 5/10 mismatch between declared symbol in database and symbol in-game
+
     @Override
-    public Game updateAndGetUpdatedGame(Coords coords) throws GameOverException, WrongMoveException {
+    public Game updateAndGetUpdatedGame(Coords coords) throws GameOverException, WrongMoveException, GameWaitingException {
+
+        Game gameFromDatabase = gameRepository.getGameByUUID(coords.getGameUuid());
 
 
-
-
-        if (!minimaxService.isNextMoveOk(game)) {
+        if (!minimaxService.isNextMoveOk(gameFromDatabase, coords)) {
             throw new WrongMoveException();
         }
 
-        // todo ap 3/10 save finished game?
 
-        if (minimaxService.isGameOver(game.getBoard()) == 1) {
-            throw new GameOverException(game, 1);
-        } else if (minimaxService.isGameOver(game.getBoard()) == -1) {
-            throw new GameOverException(game, -1);
-        } else if (minimaxService.isGameOver(game.getBoard()) == 0) {
-            throw new GameOverException(game, 0);
+        GameStatus status = gameFromDatabase.getStatus();
+
+        switch (status) {
+            case WAITING:
+                throw new GameWaitingException();
+            case VICTORY_PLAYER1:
+                throw new GameOverException(gameFromDatabase, 1);
+            case VICTORY_PLAYER2:
+                throw new GameOverException(gameFromDatabase, -1);
+            case DRAW:
+                throw new GameOverException(gameFromDatabase, 0);
+
+            case TURN_PLAYER1:
+                gameFromDatabase.getBoard().getMatrix()[coords.getRow()][coords.getCol()] = 1;  // todo ap 4/10 game.getSymbolPlayer1()
+                if (!gameFromDatabase.isComputerGame()) {
+                    gameFromDatabase.setStatus(GameStatus.TURN_PLAYER2);
+                }
+                break;
+            case TURN_PLAYER2:
+                gameFromDatabase.getBoard().getMatrix()[coords.getRow()][coords.getCol()] = -1;
+                gameFromDatabase.setStatus(GameStatus.TURN_PLAYER1);
+                break;
         }
 
-        // todo ap 5/10 status null or other?
-        if (!game.isComputerGame()) {
-            if (game.getStatus() == GameStatus.TURN_PLAYER2) {
-                game.setStatus(GameStatus.TURN_PLAYER1);
-            } else if (game.getStatus() == GameStatus.TURN_PLAYER1) {
-                game.setStatus(GameStatus.TURN_PLAYER2);
+
+
+
+
+
+        if (minimaxService.isGameOver(gameFromDatabase.getBoard()) == 1) {
+            gameFromDatabase.setStatus(GameStatus.VICTORY_PLAYER1);
+            gameRepository.saveGame(gameFromDatabase);
+            throw new GameOverException(gameFromDatabase, 1);
+        } else if (minimaxService.isGameOver(gameFromDatabase.getBoard()) == -1) {
+            gameFromDatabase.setStatus(GameStatus.VICTORY_PLAYER2);
+            gameRepository.saveGame(gameFromDatabase);
+            throw new GameOverException(gameFromDatabase, -1);
+        } else if (minimaxService.isGameOver(gameFromDatabase.getBoard()) == 0) {
+            gameFromDatabase.setStatus(GameStatus.DRAW);
+            gameRepository.saveGame(gameFromDatabase);
+            throw new GameOverException(gameFromDatabase, 0);
+        }
+
+        Game gameAfterMove = gameFromDatabase;
+
+//        // todo ap 5/10 status null or other?
+//        if (!game.isComputerGame()) {
+//            if (game.getStatus() == GameStatus.TURN_PLAYER2) {
+//                game.setStatus(GameStatus.TURN_PLAYER1);
+//            } else if (game.getStatus() == GameStatus.TURN_PLAYER1) {
+//                game.setStatus(GameStatus.TURN_PLAYER2);
+//            }
+//            saveGame(game);
+//            return game;
+//        }
+
+
+        if (gameFromDatabase.isComputerGame()) {
+            Game gameWithComputerMove = minimaxService.nextComputerMoveByMinimax(gameFromDatabase);
+
+            if (minimaxService.isGameOver(gameWithComputerMove.getBoard()) == 1) {
+                gameWithComputerMove.setStatus(GameStatus.VICTORY_PLAYER1);
+                gameRepository.saveGame(gameWithComputerMove);
+                throw new GameOverException(gameWithComputerMove, 1);
+            } else if (minimaxService.isGameOver(gameWithComputerMove.getBoard()) == -1) {
+                gameWithComputerMove.setStatus(GameStatus.VICTORY_PLAYER2);
+                gameRepository.saveGame(gameWithComputerMove);
+                throw new GameOverException(gameWithComputerMove, -1);
+            } else if (minimaxService.isGameOver(gameWithComputerMove.getBoard()) == 0) {
+                gameWithComputerMove.setStatus(GameStatus.DRAW);
+                gameRepository.saveGame(gameWithComputerMove);
+                throw new GameOverException(gameWithComputerMove, 0);
             }
-            saveGame(game);
-            return game;
+
+
+            gameAfterMove = gameWithComputerMove;
+
         }
 
-        Game gameWithNextMove = minimaxService.nextComputerMoveByMinimax(game);
+        saveGame(gameAfterMove);
+        return gameAfterMove;
 
-        if (minimaxService.isGameOver(game.getBoard()) == 1) {
-            throw new GameOverException(game, 1);
-        } else if (minimaxService.isGameOver(game.getBoard()) == -1) {
-            throw new GameOverException(game, -1);
-        } else if (minimaxService.isGameOver(game.getBoard()) == 0) {
-            throw new GameOverException(game, 0);
-        }
-
-        saveGame(gameWithNextMove);
-
-        return gameWithNextMove;
     }
 
 
@@ -168,24 +213,35 @@ public class GameServiceImpl implements GameService {
         return gameRepository.getGameByUUID(UUID.fromString(uuid));
     }
 
+    // todo ap 5/10 дать обратную связь об успешном присоединении на фронте?
     @Override
-    public void userJoinsGame(String userUuid, Game game) {
+    public void userJoinsGame(String userUuidAsString, String gameUuidAsString) {
 
-        UUID uuid = UUID.fromString(userUuid);
-        User user = userRepository.findById(uuid).get();
+        UUID userUuid = UUID.fromString(userUuidAsString);
+        UUID gameUuid = UUID.fromString(gameUuidAsString);
 
-        if (game.getPlayer1() == null) {
-            game.setPlayer1(user);
-        } else if (game.getPlayer2() == null) {
-            game.setPlayer2(user);
+        MyUser myUser = userRepository.findById(userUuid).get();        // todo ap 5/10 null check?
+        Game game = gameRepository.getGameByUUID(gameUuid);
+
+        if (game.getPlayer1() != null) {
+            game.setPlayer2(myUser);
             game.setStatus(GameStatus.TURN_PLAYER1);
-        }
+        } else if (game.getPlayer2() != null) {
+            game.setPlayer1(myUser);
+            game.setStatus(GameStatus.TURN_PLAYER1);
+        } else {
+            Random random = new Random();
+            if (random.nextInt(2) == 0) {
+                game.setPlayer1(myUser);
+            } else {
+                game.setPlayer2(myUser);
+            }
+        }   // todo ap 6/10 player1 and player2 != null
 
         gameRepository.saveGame(game);
 
 
         // todo ap 5/10 cascade to User
-        // todo ap 6/10 else
 
     }
 

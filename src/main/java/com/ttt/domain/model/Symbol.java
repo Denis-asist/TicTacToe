@@ -1,5 +1,11 @@
 package com.ttt.domain.model;
 
 public enum Symbol {
-    X, O
+    X,
+    O;
+
+    @Override
+    public String toString() {
+        return name();
+    }
 }
