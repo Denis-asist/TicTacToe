@@ -9,4 +9,6 @@ public interface UserService {
 
     boolean signUp(SignUpRequest request);
     public Optional<MyUser> getUserByLogin(String login);
+
+    String getUserLoginByUuid(String uuidAsString);
 }

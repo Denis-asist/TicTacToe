@@ -3,15 +3,15 @@ package com.ttt.domain.service.impl;
 import com.ttt.datasource.model.MyUser;
 import com.ttt.datasource.repository.GameRepository;
 import com.ttt.datasource.repository.impl.UserRepository;
-import com.ttt.domain.model.Board;
-import com.ttt.domain.model.Game;
-import com.ttt.domain.model.GameStatus;
-import com.ttt.domain.model.Symbol;
+import com.ttt.domain.model.*;
 import com.ttt.domain.service.GameService;
 import com.ttt.exceptions.GameOverException;
 import com.ttt.exceptions.GameWaitingException;
 import com.ttt.exceptions.WrongMoveException;
+import com.ttt.exceptions.WrongPlayerException;
 import com.ttt.web.model.Coords;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 import java.util.Optional;
@@ -108,9 +108,37 @@ public class GameServiceImpl implements GameService {
     // todo ap 5/10 mismatch between declared symbol in database and symbol in-game
 
     @Override
-    public Game updateAndGetUpdatedGame(Coords coords) throws GameOverException, WrongMoveException, GameWaitingException {
+    public Game updateAndGetUpdatedGame(Coords coords) throws GameOverException, WrongMoveException, GameWaitingException, WrongPlayerException {
+
 
         Game gameFromDatabase = gameRepository.getGameByUUID(coords.getGameUuid());
+
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+
+//        if (auth != null && auth.isAuthenticated()        // todo ap 4/10 needed?
+//                && !(auth instanceof AnonymousAuthenticationToken)) {
+
+
+        Object principal = auth.getPrincipal();
+        UUID uuidWhoMadeRequest = (UUID) principal;
+
+
+        MyUser player1 = gameFromDatabase.getPlayer1();
+        SimpleUser simplePlayer1 = new SimpleUser(player1.getId(), player1.getLogin(), player1.getPassword());
+
+
+
+        MyUser player2 = gameFromDatabase.getPlayer2();
+
+        SimpleUser simplePlayer2 = null;
+        if (player2 != null) {
+            simplePlayer2 = new SimpleUser(player2.getId(), player2.getLogin(), player2.getPassword());
+        }
+
+
+
 
 
         if (!minimaxService.isNextMoveOk(gameFromDatabase, coords)) {
@@ -131,12 +159,25 @@ public class GameServiceImpl implements GameService {
                 throw new GameOverException(gameFromDatabase, 0);
 
             case TURN_PLAYER1:
+
+                if (!uuidWhoMadeRequest.equals(simplePlayer1.getId())) {
+                    throw new WrongPlayerException();
+                }
+
+
                 gameFromDatabase.getBoard().getMatrix()[coords.getRow()][coords.getCol()] = 1;  // todo ap 4/10 game.getSymbolPlayer1()
                 if (!gameFromDatabase.isComputerGame()) {
                     gameFromDatabase.setStatus(GameStatus.TURN_PLAYER2);
                 }
                 break;
             case TURN_PLAYER2:
+
+
+                if (!uuidWhoMadeRequest.equals(simplePlayer2.getId())) {
+                    throw new WrongPlayerException();
+                }
+
+
                 gameFromDatabase.getBoard().getMatrix()[coords.getRow()][coords.getCol()] = -1;
                 gameFromDatabase.setStatus(GameStatus.TURN_PLAYER1);
                 break;

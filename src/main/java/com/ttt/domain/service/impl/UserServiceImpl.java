@@ -4,9 +4,12 @@ import com.ttt.datasource.model.MyUser;
 import com.ttt.datasource.repository.impl.UserRepository;
 import com.ttt.domain.service.UserService;
 import com.ttt.web.model.SignUpRequest;
+import org.apache.catalina.User;
 import org.springframework.stereotype.Service;
 
+import java.rmi.server.UID;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -32,5 +35,12 @@ public class UserServiceImpl implements UserService {
     public Optional<MyUser> getUserByLogin(String login) {
         Optional<MyUser> userOptional = userRepository.findByLogin(login);
         return userOptional;
+    }
+
+    @Override
+    public String getUserLoginByUuid(String uuidAsString) {
+        Optional<MyUser> myUserOpt = userRepository.findById(UUID.fromString(uuidAsString));
+        MyUser myUser = myUserOpt.get();
+        return myUser.getLogin();
     }
 }

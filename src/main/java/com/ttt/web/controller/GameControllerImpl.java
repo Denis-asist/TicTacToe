@@ -6,6 +6,7 @@ import com.ttt.domain.service.GameService;
 import com.ttt.exceptions.GameOverException;
 import com.ttt.exceptions.GameWaitingException;
 import com.ttt.exceptions.WrongMoveException;
+import com.ttt.exceptions.WrongPlayerException;
 import com.ttt.web.mapper.WebGameMapper;
 import com.ttt.web.model.Coords;
 import com.ttt.web.model.GameAsList;
@@ -100,7 +101,7 @@ public class GameControllerImpl implements GameController {
             if (e.getWinner() == 1) {
                 updatedGameAsList.setMessage("Вы выиграли!");
             } else if (e.getWinner() == -1) {
-                updatedGameAsList.setMessage("Компьютер победил!");     // todo player2 won
+                updatedGameAsList.setMessage("Компьютер победил!");     // todo ap 5/10 player2 won
             } else if (e.getWinner() == 0) {
                 updatedGameAsList.setMessage("Ничья!");
             }
@@ -110,6 +111,8 @@ public class GameControllerImpl implements GameController {
             return new ResponseEntity<>("ХОД ЗАПРЕЩЁН!", HttpStatus.BAD_REQUEST);
         } catch (GameWaitingException e) {
             return new ResponseEntity<>("В ИГРЕ ДОЛЖНЫ БЫТЬ ДВА ИГРОКА!", HttpStatus.BAD_REQUEST);
+        } catch (WrongPlayerException e) {
+            return new ResponseEntity<>("ДОЛЖЕН ХОДИТЬ ДРУГОЙ ИГРОК!", HttpStatus.BAD_REQUEST);
         }
     }
 

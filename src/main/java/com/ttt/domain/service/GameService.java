@@ -4,6 +4,7 @@ import com.ttt.domain.model.Game;
 import com.ttt.exceptions.GameOverException;
 import com.ttt.exceptions.GameWaitingException;
 import com.ttt.exceptions.WrongMoveException;
+import com.ttt.exceptions.WrongPlayerException;
 import com.ttt.web.model.Coords;
 
 import java.util.List;
@@ -13,7 +14,7 @@ public interface GameService {
 
     void saveGame(Game game);
 
-    Game updateAndGetUpdatedGame(Coords coords) throws GameOverException, WrongMoveException, GameWaitingException;
+    Game updateAndGetUpdatedGame(Coords coords) throws GameOverException, WrongMoveException, GameWaitingException, WrongPlayerException;
 
     List<Game> getGamesList();
 

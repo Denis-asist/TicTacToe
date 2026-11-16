@@ -3,6 +3,7 @@ package com.ttt.web.controller;
 
 import com.ttt.domain.service.UserService;
 import com.ttt.domain.service.impl.AuthService;
+import com.ttt.web.model.FrontUser;
 import com.ttt.web.model.SignUpRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -13,7 +14,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("auth")
+@RequestMapping("/auth")
 public class AuthController {
 
     private final UserService userService;
@@ -43,5 +44,16 @@ public class AuthController {
                     .body(Map.of("message", "Неверные учётные данные"));
         }
         return ResponseEntity.ok(Map.of("userId", userId));
+    }
+
+    @GetMapping(value = "/getUserInfo")
+    public ResponseEntity<?> getUserLoginByUuid(@RequestParam(name = "uuid") String uuidAsString) {
+
+        String login = userService.getUserLoginByUuid(uuidAsString);
+        FrontUser frontUser = new FrontUser(uuidAsString, login);
+
+        return ResponseEntity.ok(Map.of("uuidAsString", frontUser.getUuidAsString(),
+                                        "login", frontUser.getLogin()));
+
     }
 }

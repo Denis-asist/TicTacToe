@@ -359,8 +359,8 @@
             <input id="passwordInput" type="password" placeholder="••••••••" autocomplete="current-password">
         </div>
         <div class="btn-row">
-            <button id="signInBtn">Войти</button>
             <button id="signUpBtn" class="secondary-btn">Зарегистрироваться</button>
+            <button id="signOutBtn">Выйти</button>
         </div>
 
         <div class="field" style="margin-top: 12px;">
@@ -469,7 +469,7 @@
         const passwordInput = document.getElementById('passwordInput');
         const userUuidInput = document.getElementById('userUuidInput');
         const setUserBtn = document.getElementById('setUserBtn');
-        const signInBtn = document.getElementById('signInBtn');
+        const signOutBtn = document.getElementById('signOutBtn');
         const signUpBtn = document.getElementById('signUpBtn');
         const gameListContainer = document.getElementById('gameListContainer');
         const refreshGamesBtn = document.getElementById('refreshGamesBtn');
@@ -613,12 +613,12 @@
         }
 
         // ---------- АВТОРИЗАЦИЯ ----------
-        async function apiSignUp(username, password) {
+        async function apiSignUp(login, password) {
             try {
                 const response = await fetch(`${API_BASE}/auth/sign-up`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
+                    body: JSON.stringify({ login, password })
                 });
                 if (response.ok) {
                     return { ok: true };
@@ -894,26 +894,8 @@
             }
         }
 
-        // ---------- ОБРАБОТЧИКИ СОБЫТИЙ ----------
-        signInBtn.addEventListener('click', async () => {
-            const username = usernameInput.value.trim();
-            const password = passwordInput.value;
-            if (!username || !password) {
-                showError('Введите имя пользователя и пароль');
-                return;
-            }
-            const result = await apiSignIn(username, password);
-            if (result.ok) {
-                currentUserUuid = result.userId;
-                updateUserDisplay();
-                gameMessage = 'Вход выполнен успешно';
-                updateGameInfo();
-                localStorage.setItem('ttt_userUuid', currentUserUuid);
-            } else {
-                currentUserUuid = null;
-                updateUserDisplay();
-                showError(result.error);
-            }
+        signOutBtn.addEventListener('click', async () => {
+            window.location.href = 'logout';
         });
 
         signUpBtn.addEventListener('click', () => {
