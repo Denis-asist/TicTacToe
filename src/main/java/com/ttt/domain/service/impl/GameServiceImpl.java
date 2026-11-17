@@ -121,6 +121,13 @@ public class GameServiceImpl implements GameService {
 //                && !(auth instanceof AnonymousAuthenticationToken)) {
 
 
+        GameStatus status = gameFromDatabase.getStatus();
+
+        if (status == GameStatus.WAITING) {
+            throw new GameWaitingException();
+        }
+
+
         Object principal = auth.getPrincipal();
         UUID uuidWhoMadeRequest = (UUID) principal;
 
@@ -146,11 +153,8 @@ public class GameServiceImpl implements GameService {
         }
 
 
-        GameStatus status = gameFromDatabase.getStatus();
 
         switch (status) {
-            case WAITING:
-                throw new GameWaitingException();
             case VICTORY_PLAYER1:
                 throw new GameOverException(gameFromDatabase, 1);
             case VICTORY_PLAYER2:

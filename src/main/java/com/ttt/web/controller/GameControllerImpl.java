@@ -99,9 +99,13 @@ public class GameControllerImpl implements GameController {
             GameAsList updatedGameAsList = mapper.toGameAsList(gameAfterGameOver);
 
             if (e.getWinner() == 1) {
-                updatedGameAsList.setMessage("Вы выиграли!");
+                updatedGameAsList.setMessage("Игрок 1 победил!");
             } else if (e.getWinner() == -1) {
-                updatedGameAsList.setMessage("Компьютер победил!");     // todo ap 5/10 player2 won
+                if (gameAfterGameOver.isComputerGame()) {
+                    updatedGameAsList.setMessage("Компьютер победил!");
+                } else {
+                    updatedGameAsList.setMessage("Игрок 2 победил!");
+                }
             } else if (e.getWinner() == 0) {
                 updatedGameAsList.setMessage("Ничья!");
             }

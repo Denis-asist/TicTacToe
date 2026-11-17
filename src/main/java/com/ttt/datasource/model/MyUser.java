@@ -13,14 +13,15 @@ public class MyUser {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column
+    @Column(unique = true)
     private String login;
+
 
     @Column
     private String password;
 
-    @OneToMany
-    private List<GameEntity> gameEntities;
+//    @OneToMany
+//    private List<GameEntity> gameEntities;
 
     public MyUser() {
     }
