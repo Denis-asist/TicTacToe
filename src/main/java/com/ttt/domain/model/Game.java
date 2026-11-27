@@ -39,7 +39,7 @@ public class Game {
         return isComputerGame;
     }
 
-    public void setComputerGame(boolean computerGame) {
+    public void setIsGameVsComputer(boolean computerGame) {
         isComputerGame = computerGame;
     }
 

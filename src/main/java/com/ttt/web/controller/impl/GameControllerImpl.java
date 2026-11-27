@@ -1,14 +1,12 @@
-package com.ttt.web.controller;
+package com.ttt.web.controller.impl;
 
 
 import com.ttt.domain.model.Game;
 import com.ttt.domain.service.GameService;
-import com.ttt.exceptions.GameOverException;
-import com.ttt.exceptions.GameWaitingException;
-import com.ttt.exceptions.WrongMoveException;
-import com.ttt.exceptions.WrongPlayerException;
+import com.ttt.exceptions.*;
+import com.ttt.web.controller.GameController;
 import com.ttt.web.mapper.WebGameMapper;
-import com.ttt.web.model.Coords;
+import com.ttt.web.model.MoveRequest;
 import com.ttt.web.model.GameAsList;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,24 +36,17 @@ public class GameControllerImpl implements GameController {
     }
 
     @PutMapping("/userJoinsGame")
+    @Override
     public ResponseEntity<?> userJoinsGame(@RequestParam(name = "userUuid") String userUuid, @RequestParam(name = "gameUuid") String gameUuid) {
-
-        gameService.userJoinsGame(userUuid, gameUuid);
-
-        return new ResponseEntity<>(HttpStatus.OK);
+        try {
+            gameService.userJoinsGame(userUuid, gameUuid);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (CannotAddSecondPlayerToComputerGameException e) {
+            return new ResponseEntity<>("НЕЛЬЗЯ ДОБАВЛЯТЬ ИГРОКОВ В ИГРУ ПРОТИВ КОМПЬЮТЕРА!", HttpStatus.BAD_REQUEST);
+        }
     }
 
 
-//    @PutMapping("/userJoinsGame")
-//    public ResponseEntity<?> userJoinsGame(@RequestParam(name = "userUuid") String userUuid, @RequestBody GameAsList gameAsList) {
-//
-//
-//        Game game = mapper.toGame(gameAsList);
-//
-//        gameService.userJoinsGame(userUuid, game);
-//
-//        return new ResponseEntity<>(HttpStatus.OK);
-//    }
 
     @GetMapping(value = "/getAllGames")
     @Override
@@ -84,11 +75,10 @@ public class GameControllerImpl implements GameController {
     }
 
 
-    // todo ap 7/10 запрещать два хода подряд в игре вдвоём
-    @PostMapping(value = "game")
-    public ResponseEntity<?> updateGame(@RequestBody Coords coords) {
+    @PutMapping(value = "makeMove")
+    public ResponseEntity<?> updateGame(@RequestBody MoveRequest moveRequest) {
         try {
-            Game updatedGameAfterComputerMove = gameService.updateAndGetUpdatedGame(coords);
+            Game updatedGameAfterComputerMove = gameService.updateAndGetUpdatedGame(moveRequest);
 
             GameAsList updatedGameAsList = mapper.toGameAsList(updatedGameAfterComputerMove);
 
@@ -119,39 +109,4 @@ public class GameControllerImpl implements GameController {
             return new ResponseEntity<>("ДОЛЖЕН ХОДИТЬ ДРУГОЙ ИГРОК!", HttpStatus.BAD_REQUEST);
         }
     }
-
-
-//    @PostMapping(value = "game/{uuid}")
-//    @Override
-//    public ResponseEntity<?> updateAllGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid) {
-//        gameAsList.setUuid(uuid);
-//
-//        Game game = mapper.toGame(gameAsList);
-//
-//
-//        try {
-//            Game updatedGameAfterComputerMove = gameService.updateAndGetUpdatedGame(game);
-//
-//            GameAsList updatedGameAsList = mapper.toGameAsList(updatedGameAfterComputerMove);
-//
-//            return new ResponseEntity<>(updatedGameAsList, HttpStatus.OK);
-//
-//        } catch (GameOverException e) {
-//            Game gameAfterGameOver = e.getGame();
-//            GameAsList updatedGameAsList = mapper.toGameAsList(gameAfterGameOver);
-//
-//            if (e.getWinner() == 1) {
-//                updatedGameAsList.setMessage("Вы выиграли!");
-//            } else if (e.getWinner() == -1) {
-//                updatedGameAsList.setMessage("Компьютер победил!");
-//            } else if (e.getWinner() == 0) {
-//                updatedGameAsList.setMessage("Ничья!");
-//            }
-//
-//            return new ResponseEntity<>(updatedGameAsList, HttpStatus.OK);
-//        } catch (WrongMoveException e) {
-//            return new ResponseEntity<>("MOVE NOT ALLOWED!", HttpStatus.BAD_REQUEST);
-//        }
-//    }
-
 }

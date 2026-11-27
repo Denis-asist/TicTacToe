@@ -20,9 +20,6 @@ public class MyUser {
     @Column
     private String password;
 
-//    @OneToMany
-//    private List<GameEntity> gameEntities;
-
     public MyUser() {
     }
 

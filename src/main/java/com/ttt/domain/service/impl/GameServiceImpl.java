@@ -2,14 +2,11 @@ package com.ttt.domain.service.impl;
 
 import com.ttt.datasource.model.MyUser;
 import com.ttt.datasource.repository.GameRepository;
-import com.ttt.datasource.repository.impl.UserRepository;
+import com.ttt.datasource.repository.UserRepository;
 import com.ttt.domain.model.*;
 import com.ttt.domain.service.GameService;
-import com.ttt.exceptions.GameOverException;
-import com.ttt.exceptions.GameWaitingException;
-import com.ttt.exceptions.WrongMoveException;
-import com.ttt.exceptions.WrongPlayerException;
-import com.ttt.web.model.Coords;
+import com.ttt.exceptions.*;
+import com.ttt.web.model.MoveRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -55,20 +52,27 @@ public class GameServiceImpl implements GameService {
     public UUID createGameWithComputer(UUID playerId) {
         Game game = new Game();
 
-        game.setComputerGame(true);
+        game.setIsGameVsComputer(true);
 
         // todo ap 4/10 optional validation
         Optional<MyUser> optionalUser = userRepository.findById(playerId);
         MyUser myUser = optionalUser.get();
-
         game.setPlayer1(myUser);
+
+        // vs computer, player2 = null by default
+
+
         game.setStatus(GameStatus.TURN_PLAYER1);
 
+        // Symbol - enum
         game.setSymbolPlayer1(Symbol.X);
         game.setSymbolPlayer2(Symbol.O);
 
+        // new UUID() for game
         game.setUUID(UUID.randomUUID());
 
+
+        // Game > Board > matrix
         Board board = new Board();
         int[][] matrix = new int[3][3];
         board.setMatrix(matrix);
@@ -84,7 +88,7 @@ public class GameServiceImpl implements GameService {
     public UUID createGamePvp() {
         Game game = new Game();
 
-        game.setComputerGame(false);
+        game.setIsGameVsComputer(false);
         game.setStatus(GameStatus.WAITING);
 
         game.setUUID(UUID.randomUUID());
@@ -108,47 +112,49 @@ public class GameServiceImpl implements GameService {
     // todo ap 5/10 mismatch between declared symbol in database and symbol in-game
 
     @Override
-    public Game updateAndGetUpdatedGame(Coords coords) throws GameOverException, WrongMoveException, GameWaitingException, WrongPlayerException {
+    public Game updateAndGetUpdatedGame(MoveRequest moveRequest) throws GameOverException, WrongMoveException, GameWaitingException, WrongPlayerException {
 
 
-        Game gameFromDatabase = gameRepository.getGameByUUID(coords.getGameUuid());
+        Game gameFromDatabase = gameRepository.getGameByUUID(moveRequest.getGameUuid());
 
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
 
-//        if (auth != null && auth.isAuthenticated()        // todo ap 4/10 needed?
-//                && !(auth instanceof AnonymousAuthenticationToken)) {
+
+//        if (authWhoMadeRequest != null && authWhoMadeRequest.isAuthenticated()        // todo ap 4/10 needed?
+//                && !(authWhoMadeRequest instanceof AnonymousAuthenticationToken)) {
 
 
         GameStatus status = gameFromDatabase.getStatus();
-
         if (status == GameStatus.WAITING) {
             throw new GameWaitingException();
         }
 
 
-        Object principal = auth.getPrincipal();
-        UUID uuidWhoMadeRequest = (UUID) principal;
+        // !!!  обращаемся к контексту чтобы узнать айди того, кто сделал запрос.
+        // это ещё не проверка чего-либо
+        Authentication authWhoMadeRequest = SecurityContextHolder.getContext().getAuthentication();
+        Object playerInfo = authWhoMadeRequest.getPrincipal();
+        UUID uuidWhoMadeRequest = (UUID) playerInfo;
 
 
         MyUser player1 = gameFromDatabase.getPlayer1();
-        SimpleUser simplePlayer1 = new SimpleUser(player1.getId(), player1.getLogin(), player1.getPassword());
+//        SimpleUser simplePlayer1 = new SimpleUser(player1.getId(), player1.getLogin(), player1.getPassword());
 
 
 
         MyUser player2 = gameFromDatabase.getPlayer2();
 
-        SimpleUser simplePlayer2 = null;
-        if (player2 != null) {
-            simplePlayer2 = new SimpleUser(player2.getId(), player2.getLogin(), player2.getPassword());
-        }
+//        SimpleUser simplePlayer2 = null;
+//        if (player2 != null) {
+//            simplePlayer2 = new SimpleUser(player2.getId(), player2.getLogin(), player2.getPassword());
+//        }
 
 
 
 
-
-        if (!minimaxService.isNextMoveOk(gameFromDatabase, coords)) {
+//Проверка на допустимость хода
+        if (!minimaxService.isNextMoveOk(gameFromDatabase, moveRequest)) {
             throw new WrongMoveException();
         }
 
@@ -164,12 +170,17 @@ public class GameServiceImpl implements GameService {
 
             case TURN_PLAYER1:
 
-                if (!uuidWhoMadeRequest.equals(simplePlayer1.getId())) {
+                UUID idPlayer1 = player1.getId();
+
+                if (!uuidWhoMadeRequest.equals(idPlayer1)) {
                     throw new WrongPlayerException();
                 }
 
 
-                gameFromDatabase.getBoard().getMatrix()[coords.getRow()][coords.getCol()] = 1;  // todo ap 4/10 game.getSymbolPlayer1()
+                int row = moveRequest.getRow();
+                int col = moveRequest.getCol();
+                int[][] matrix = gameFromDatabase.getBoard().getMatrix();
+                matrix[row][col] = 1; // то есть X // todo ap 4/10 game.getSymbolPlayer1()
                 if (!gameFromDatabase.isComputerGame()) {
                     gameFromDatabase.setStatus(GameStatus.TURN_PLAYER2);
                 }
@@ -177,12 +188,12 @@ public class GameServiceImpl implements GameService {
             case TURN_PLAYER2:
 
 
-                if (!uuidWhoMadeRequest.equals(simplePlayer2.getId())) {
+                if (!uuidWhoMadeRequest.equals(player2.getId())) {
                     throw new WrongPlayerException();
                 }
 
 
-                gameFromDatabase.getBoard().getMatrix()[coords.getRow()][coords.getCol()] = -1;
+                gameFromDatabase.getBoard().getMatrix()[moveRequest.getRow()][moveRequest.getCol()] = -1;   // то есть O
                 gameFromDatabase.setStatus(GameStatus.TURN_PLAYER1);
                 break;
         }
@@ -206,6 +217,7 @@ public class GameServiceImpl implements GameService {
             throw new GameOverException(gameFromDatabase, 0);
         }
 
+        // та же игра, новая переменная
         Game gameAfterMove = gameFromDatabase;
 
 //        // todo ap 5/10 status null or other?
@@ -225,15 +237,15 @@ public class GameServiceImpl implements GameService {
 
             if (minimaxService.isGameOver(gameWithComputerMove.getBoard()) == 1) {
                 gameWithComputerMove.setStatus(GameStatus.VICTORY_PLAYER1);
-                gameRepository.saveGame(gameWithComputerMove);
+                saveGame(gameWithComputerMove);
                 throw new GameOverException(gameWithComputerMove, 1);
             } else if (minimaxService.isGameOver(gameWithComputerMove.getBoard()) == -1) {
                 gameWithComputerMove.setStatus(GameStatus.VICTORY_PLAYER2);
-                gameRepository.saveGame(gameWithComputerMove);
+                saveGame(gameWithComputerMove);
                 throw new GameOverException(gameWithComputerMove, -1);
             } else if (minimaxService.isGameOver(gameWithComputerMove.getBoard()) == 0) {
                 gameWithComputerMove.setStatus(GameStatus.DRAW);
-                gameRepository.saveGame(gameWithComputerMove);
+                saveGame(gameWithComputerMove);
                 throw new GameOverException(gameWithComputerMove, 0);
             }
 
@@ -260,13 +272,21 @@ public class GameServiceImpl implements GameService {
 
     // todo ap 5/10 дать обратную связь об успешном присоединении на фронте?
     @Override
-    public void userJoinsGame(String userUuidAsString, String gameUuidAsString) {
+    public void userJoinsGame(String userUuidAsString, String gameUuidAsString) throws CannotAddSecondPlayerToComputerGameException {
 
+
+        // преобразовываем обычные строки в объекты uuid
         UUID userUuid = UUID.fromString(userUuidAsString);
         UUID gameUuid = UUID.fromString(gameUuidAsString);
 
-        MyUser myUser = userRepository.findById(userUuid).get();        // todo ap 5/10 null check?
         Game game = gameRepository.getGameByUUID(gameUuid);
+
+        if (game.isComputerGame()) {
+            throw new CannotAddSecondPlayerToComputerGameException();
+        }
+
+        Optional<MyUser> optional = userRepository.findById(userUuid);
+        MyUser myUser = optional.get();        // todo ap 5/10 null check?
 
         if (game.getPlayer1() != null) {
             game.setPlayer2(myUser);

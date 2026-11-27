@@ -790,8 +790,8 @@
                     x: row,
                     y: col
                 };
-                const response = await fetch(`${API_BASE}/game`, {
-                    method: 'POST',
+                const response = await fetch(`${API_BASE}/makeMove`, {
+                    method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
@@ -884,7 +884,7 @@
                     closeSignUpModal();
                     usernameInput.value = username;
                     passwordInput.value = password;
-                    alert('Регистрация успешна! Теперь нажмите «Войти».');
+                    alert('Регистрация успешна!');
                 } else {
                     showSignUpError('Ошибка регистрации: ' + result.error);
                 }

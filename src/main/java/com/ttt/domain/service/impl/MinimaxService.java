@@ -3,7 +3,7 @@ package com.ttt.domain.service.impl;
 import com.ttt.datasource.repository.GameRepository;
 import com.ttt.domain.model.Board;
 import com.ttt.domain.model.Game;
-import com.ttt.web.model.Coords;
+import com.ttt.web.model.MoveRequest;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,6 +19,13 @@ public class MinimaxService {
 
         int[][] matrix = board.getMatrix();
 
+
+        // [X][X][X]
+        // [ ][O][ ]
+        // [O][ ][ ]
+
+
+        // проверка каждого ряда
         for (int row = 0; row < 3; row++) {
             if (matrix[row][0] != 0 &&
                     matrix[row][0] == matrix[row][1] &&
@@ -31,6 +38,7 @@ public class MinimaxService {
             }
         }
 
+        //
         for (int col = 0; col < 3; col++) {
             if (matrix[0][col] != 0 &&
                     matrix[0][col] == matrix[1][col] &&
@@ -63,65 +71,44 @@ public class MinimaxService {
             }
         }
 
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 3; col++) {
-                if (matrix[row][col] == 0) {
-                    return 2;
-                }
-            }
+
+//        // если есть хотя бы одна пустая ячейка, игра ещё не завершена
+//        for (int row = 0; row < 3; row++) {
+//            for (int col = 0; col < 3; col++) {
+//                if (matrix[row][col] == 0) {
+//                    return 2;   // игра ещё не завершена
+//                }
+//            }
+//        }
+
+        if (!isFull(matrix)) {
+            return 2;   // игра ещё не завершена
         }
 
-        return 0;
+        return 0;  // ничья
     }
 
-    public boolean isNextMoveOk(Game game, Coords coords) {
+    public boolean isNextMoveOk(Game game, MoveRequest moveRequest) {
 
         Board board = game.getBoard();
         int[][] matrix = board.getMatrix();
 
-        int row = coords.getRow();
-        int col = coords.getCol();
+        int moveRow = moveRequest.getRow();
+        int moveCol = moveRequest.getCol();
 
 
-        if (matrix[row][col] == 0) {
-            return true;
-        } else {
+        // проверяем не все ячейки, а только ту, в которую мы хотим походить
+        try {
+            if (matrix[moveRow][moveCol] == 0) {
+                return true;
+            } else {
+                return false;
+            }
+        } catch (IndexOutOfBoundsException e) {     // если за пределами матрицы ( >= 3)
             return false;
         }
 
 
-
-
-        //Game gameFromRepository = gameRepositoryPostgre.getGameByUUID(game.getUUID());
-//        Game gameFromRepository = (Game) gameRepository.getGameByUUID(game.getUUID());
-
-//        if (gameFromRepository == null) {
-//            return true;
-//        }
-//
-//        int[][] matrix = game.getBoard().getMatrix();
-//        int[][] matrixFromRepository = gameFromRepository.getBoard().getMatrix();
-//
-//        int numberOfDifferences = 0;
-//
-//        for (int i = 0; i < matrix.length; i++) {
-//            for (int j = 0; j < matrix[i].length; j++) {
-//                if (matrix[i][j] != matrixFromRepository[i][j]) {
-//                    if (matrix[i][j] == 0) {
-//                        return false;
-//                    }
-//
-//                    numberOfDifferences++;
-//                    if (numberOfDifferences > 1) {
-//                        return false;
-//                    }
-//                }
-//            }
-//        }
-//
-//        if (numberOfDifferences == 0) {
-//            return false;
-//        }
 
     }
 
@@ -168,15 +155,21 @@ public class MinimaxService {
 
     private int minimax(int[][] board, boolean isMaximizing, int aiPlayer) {
         int winner = getWinner(board);
-        if (winner != 0) {
-            return winner == aiPlayer ? 10 : -10;
+        if (winner != 0) {      // если игра завершена
+            if (winner == aiPlayer) {
+                return 10;
+            } else {
+                return -10;
+            }
         }
-        if (isFull(board)) {
+        if (isFull(board)) {    // если ничья
             return 0;
         }
 
         int currentPlayer = isMaximizing ? aiPlayer : -aiPlayer;
 
+
+        // МАКСИмизируем шансы компьютера
         if (isMaximizing) {
             int best = Integer.MIN_VALUE;
             for (int i = 0; i < 3; i++) {
@@ -189,6 +182,8 @@ public class MinimaxService {
                 }
             }
             return best;
+
+            // МИНИмизируем шансы человека
         } else {
             int best = Integer.MAX_VALUE;
             for (int i = 0; i < 3; i++) {
@@ -217,13 +212,13 @@ public class MinimaxService {
             if (col == -3) return -1;
         }
 
-        int diag1 = b[0][0] + b[1][1] + b[2][2];
-        int diag2 = b[0][2] + b[1][1] + b[2][0];
+        int diagonal1 = b[0][0] + b[1][1] + b[2][2];
+        int diagonal2 = b[0][2] + b[1][1] + b[2][0];
 
-        if (diag1 == 3 || diag2 == 3) return 1;
-        if (diag1 == -3 || diag2 == -3) return -1;
+        if (diagonal1 == 3 || diagonal2 == 3) return 1;
+        if (diagonal1 == -3 || diagonal2 == -3) return -1;
 
-        return 0;
+        return 0;  // НЕ НИЧЬЯ     // а ещё НЕТ победителя
     }
 
     private boolean isFull(int[][] board) {

@@ -19,33 +19,46 @@ public class AuthService {
     }
 
     public UUID authorize(String authHeader) {
+        // проверка на нуллы
         if (authHeader == null || authHeader.isBlank()) {
             return null;
         }
 
+        // Basic 5р24л5гш453рг3
+        // Отрезаем слово Basic
         String base64Part = authHeader.startsWith("Basic ")
                 ? authHeader.substring("Basic ".length()).trim()
                 : authHeader.trim();
 
-        String decoded;
+        // Расшифровываем строку уже без Basic
+        String loginAndPass;
         try {
-            decoded = new String(Base64.getDecoder().decode(base64Part), StandardCharsets.UTF_8);
+            loginAndPass = new String(Base64.getDecoder().decode(base64Part), StandardCharsets.UTF_8);
         } catch (IllegalArgumentException e) {
             return null;
         }
 
-        int sep = decoded.indexOf(':');
-        if (sep < 0) {
+
+
+        // login:pass
+        // узнаём индекс двоеточия
+        int twoDotsIndex = loginAndPass.indexOf(':');
+        if (twoDotsIndex < 0) {
             return null;
         }
 
-        String login = decoded.substring(0, sep);
-        String password = decoded.substring(sep + 1);
+        // кидаем логин и пасс по разным переменным
+        String login = loginAndPass.substring(0, twoDotsIndex);
+        String password = loginAndPass.substring(twoDotsIndex + 1);
 
+        // получаем юзера по логину (у другого сервиса)
+        // AuthController -> [[[AuthService -> UserService]]] -> UserRepository ----> database
         Optional<MyUser> userOpt = userService.getUserByLogin(login);
         if (userOpt.isEmpty()) {
             return null;
         }
+
+
 
         MyUser myUser = userOpt.get();
         if (!myUser.getPassword().equals(password)) {

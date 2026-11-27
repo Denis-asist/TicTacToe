@@ -23,8 +23,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
+        http.csrf(csrf -> csrf.disable())
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
 //                .authorizeHttpRequests(auth -> auth
 //                        .requestMatchers("/auth/sign-up", "/auth/sign-in", "/index.html").permitAll())
@@ -50,6 +49,6 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new PlainTextPasswordEncoder();   // или NoOpPasswordEncoder, если есть в 7.x
+        return new PlainTextPasswordEncoder();
     }
 }

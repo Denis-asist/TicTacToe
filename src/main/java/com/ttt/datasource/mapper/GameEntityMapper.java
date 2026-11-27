@@ -47,7 +47,7 @@ public class GameEntityMapper {
         game.setUUID(uuid);
         game.setPlayer1(entity.getPlayer1());
         game.setPlayer2(entity.getPlayer2());
-        game.setComputerGame(entity.isComputerGame());
+        game.setIsGameVsComputer(entity.isComputerGame());
         game.setSymbolPlayer1(Symbol.valueOf(entity.getSymbolPlayer1()));
         game.setSymbolPlayer2(Symbol.valueOf(entity.getSymbolPlayer2()));
 

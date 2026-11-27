@@ -1,13 +1,11 @@
 package com.ttt.domain.service.impl;
 
 import com.ttt.datasource.model.MyUser;
-import com.ttt.datasource.repository.impl.UserRepository;
+import com.ttt.datasource.repository.UserRepository;
 import com.ttt.domain.service.UserService;
 import com.ttt.web.model.SignUpRequest;
-import org.apache.catalina.User;
 import org.springframework.stereotype.Service;
 
-import java.rmi.server.UID;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,6 +26,7 @@ public class UserServiceImpl implements UserService {
 
         MyUser myUser = new MyUser(login,password);
         userRepository.save(myUser);
+
         return true;
     }
 

@@ -1,4 +1,4 @@
-package com.ttt.datasource.repository.impl;
+package com.ttt.datasource.repository;
 
 import com.ttt.datasource.model.MyUser;
 import org.springframework.data.jpa.repository.JpaRepository;

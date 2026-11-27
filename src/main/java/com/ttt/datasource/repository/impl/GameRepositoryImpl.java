@@ -3,6 +3,7 @@ package com.ttt.datasource.repository.impl;
 import com.ttt.datasource.mapper.GameEntityMapper;
 import com.ttt.datasource.model.GameEntity;
 import com.ttt.datasource.repository.GameRepository;
+import com.ttt.datasource.repository.GameRepositoryPostgre;
 import com.ttt.domain.model.Game;
 
 import java.util.ArrayList;

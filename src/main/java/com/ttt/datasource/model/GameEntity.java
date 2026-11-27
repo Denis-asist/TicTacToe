@@ -28,15 +28,6 @@ public class GameEntity {
     @Column(name = "symbol_player_2")
     private String symbolPlayer2;
 
-
-    // todo ap 5/10 Users or Strings?
-    // todo ap 6/10 update Game for User
-
-    public GameEntity(String uuid, String field) {
-        this.uuid = uuid;
-        this.field = field;
-    }
-
     public GameEntity(String uuid, String field, MyUser player1, MyUser player2, String symbolPlayer1, String symbolPlayer2) {
         this.uuid = uuid;
         this.field = field;

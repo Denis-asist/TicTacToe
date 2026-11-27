@@ -14,9 +14,9 @@ public interface GameController {
     @GetMapping(value = "/getGameByUuid/{uuid}")
     ResponseEntity<GameAsList> getGameByUuid(@PathVariable("uuid") String uuid);
 
-//    @PostMapping(value = "game/{uuid}")
-//    ResponseEntity<?> updateAllGame(@RequestBody GameAsList gameAsList, @PathVariable String uuid);
-
     @PostMapping("/createNewGame")
     ResponseEntity<?> createGame(@RequestParam(name = "isComputerGame") boolean isComputerGame, @RequestParam(name = "userUuid") String userUuid);
+
+    @PutMapping("/userJoinsGame")
+    ResponseEntity<?> userJoinsGame(@RequestParam(name = "userUuid") String userUuid, @RequestParam(name = "gameUuid") String gameUuid);
 }

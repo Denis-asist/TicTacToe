@@ -1,7 +1,7 @@
 package com.ttt.di.security;
 
 import com.ttt.datasource.model.MyUser;
-import com.ttt.datasource.repository.impl.UserRepository;
+import com.ttt.datasource.repository.UserRepository;
 import com.ttt.domain.model.SimpleUser;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

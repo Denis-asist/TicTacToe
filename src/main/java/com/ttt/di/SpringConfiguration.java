@@ -3,9 +3,8 @@ package com.ttt.di;
 import com.ttt.datasource.mapper.GameEntityMapper;
 import com.ttt.datasource.repository.GameRepository;
 import com.ttt.datasource.repository.impl.GameRepositoryImpl;
-import com.ttt.datasource.repository.GameStorage;
-import com.ttt.datasource.repository.impl.GameRepositoryPostgre;
-import com.ttt.datasource.repository.impl.UserRepository;
+import com.ttt.datasource.repository.GameRepositoryPostgre;
+import com.ttt.datasource.repository.UserRepository;
 import com.ttt.domain.service.impl.GameServiceImpl;
 import com.ttt.domain.service.impl.MinimaxService;
 import com.ttt.web.mapper.WebGameMapper;
@@ -23,11 +22,6 @@ public class SpringConfiguration {
     @Bean
     public GameRepository gameRepository(GameRepositoryPostgre gameRepositoryPostgre, GameEntityMapper gameEntityMapper) {
         return new GameRepositoryImpl(gameRepositoryPostgre, gameEntityMapper);
-    }
-
-    @Bean
-    public GameStorage gameStorage() {
-        return new GameStorage();
     }
 
     @Bean

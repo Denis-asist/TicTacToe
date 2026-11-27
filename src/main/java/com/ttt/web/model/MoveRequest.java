@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import java.util.UUID;
 
 @Component
-public class Coords {
+public class MoveRequest {
     private UUID gameUuid;
     private int row;
     private int col;
