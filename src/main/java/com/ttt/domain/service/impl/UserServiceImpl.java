@@ -27,6 +27,7 @@ public class UserServiceImpl implements UserService {
         MyUser myUser = new MyUser(login,password);
         userRepository.save(myUser);
 
+
         return true;
     }
 

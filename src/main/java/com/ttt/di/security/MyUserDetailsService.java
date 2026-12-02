@@ -22,7 +22,7 @@ public class MyUserDetailsService implements UserDetailsService {
         MyUser u = repo.findByLogin(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
-        return new SimpleUser(u.getId(), u.getLogin(), u.getPassword());
+        return new SimpleUser(u.getUUID(), u.getLogin(), u.getPassword());
     }
 
     // todo ap 4/10 needed? remove?

@@ -360,12 +360,11 @@
         </div>
         <div class="btn-row">
             <button id="signUpBtn" class="secondary-btn">Зарегистрироваться</button>
-            <button id="signOutBtn">Выйти</button>
         </div>
 
         <div class="field" style="margin-top: 12px;">
             <label>Ваш UUID пользователя</label>
-            <input id="userUuidInput" type="text" placeholder="заполнится после входа" readonly>
+            <input id="userUuidInput" type="text" placeholder="заполнится после входа">
         </div>
         <button id="setUserBtn" class="small-btn" style="align-self: flex-start;">💾 Сохранить UUID пользователя</button>
 
@@ -469,7 +468,6 @@
         const passwordInput = document.getElementById('passwordInput');
         const userUuidInput = document.getElementById('userUuidInput');
         const setUserBtn = document.getElementById('setUserBtn');
-        const signOutBtn = document.getElementById('signOutBtn');
         const signUpBtn = document.getElementById('signUpBtn');
         const gameListContainer = document.getElementById('gameListContainer');
         const refreshGamesBtn = document.getElementById('refreshGamesBtn');
@@ -893,10 +891,6 @@
                 signUpConfirmBtn.textContent = 'Создать аккаунт';
             }
         }
-
-        signOutBtn.addEventListener('click', async () => {
-            window.location.href = 'logout';
-        });
 
         signUpBtn.addEventListener('click', () => {
             openSignUpModal();

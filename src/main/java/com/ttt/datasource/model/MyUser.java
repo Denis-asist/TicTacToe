@@ -2,7 +2,6 @@ package com.ttt.datasource.model;
 
 import jakarta.persistence.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -28,7 +27,7 @@ public class MyUser {
         this.password = password;
     }
 
-    public UUID getId() {
+    public UUID getUUID() {
         return id;
     }
 

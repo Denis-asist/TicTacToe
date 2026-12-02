@@ -105,7 +105,7 @@ public class GameControllerImpl implements GameController {
             return new ResponseEntity<>("ХОД ЗАПРЕЩЁН!", HttpStatus.BAD_REQUEST);
         } catch (GameWaitingException e) {
             return new ResponseEntity<>("В ИГРЕ ДОЛЖНЫ БЫТЬ ДВА ИГРОКА!", HttpStatus.BAD_REQUEST);
-        } catch (WrongPlayerException e) {
+        } catch (NotYourTurnException e) {
             return new ResponseEntity<>("ДОЛЖЕН ХОДИТЬ ДРУГОЙ ИГРОК!", HttpStatus.BAD_REQUEST);
         }
     }

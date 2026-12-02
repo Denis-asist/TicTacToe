@@ -1,6 +1,7 @@
 package com.ttt.datasource.mapper;
 
 import com.ttt.datasource.model.GameEntity;
+import com.ttt.datasource.model.MyUser;
 import com.ttt.domain.model.Board;
 import com.ttt.domain.model.Game;
 import com.ttt.domain.model.GameStatus;
@@ -22,10 +23,12 @@ public class GameEntityMapper {
 
         // todo ap 6/10
         String symbolPlayer1 = game.getSymbolPlayer1() == null ? null : game.getSymbolPlayer1().toString();
-        String symbolPlayer2 = (game.getSymbolPlayer2() == null) ? null : game.getSymbolPlayer2().toString();
+        String symbolPlayer2 = game.getSymbolPlayer2() == null ? null : game.getSymbolPlayer2().toString();
         boolean isComputerGame = game.isComputerGame();
 
         String status = game.getStatus() == null ? null : game.getStatus().toString();
+
+
 
         GameEntity entity = new GameEntity(uuid, field, game.getPlayer1(), game.getPlayer2(), symbolPlayer1, symbolPlayer2);
         entity.setStatus(status);
@@ -42,15 +45,11 @@ public class GameEntityMapper {
         Board board = new Board();
         board.setMatrix(matrix);
 
-        Game game = new Game();
-        game.setBoard(board);
-        game.setUUID(uuid);
-        game.setPlayer1(entity.getPlayer1());
-        game.setPlayer2(entity.getPlayer2());
-        game.setIsGameVsComputer(entity.isComputerGame());
-        game.setSymbolPlayer1(Symbol.valueOf(entity.getSymbolPlayer1()));
-        game.setSymbolPlayer2(Symbol.valueOf(entity.getSymbolPlayer2()));
-
+        MyUser player1 = entity.getPlayer1();
+        MyUser player2 = entity.getPlayer2();
+        boolean isComputerGame= entity.isComputerGame();
+        Symbol symbolPlayer1 = Symbol.valueOf(entity.getSymbolPlayer1());
+        Symbol symbolPlayer2 = Symbol.valueOf(entity.getSymbolPlayer2());
 
         GameStatus gameStatus = null;
 
@@ -77,6 +76,20 @@ public class GameEntityMapper {
                     break;
             }
         }
+
+
+
+    // и перекидываем все поля в объект Game
+
+        Game game = new Game();
+        game.setBoard(board);
+        game.setUUID(uuid);
+        game.setPlayer1(player1);
+        game.setPlayer2(player2);
+        game.setIsGameVsComputer(isComputerGame);
+        game.setSymbolPlayer1(symbolPlayer1);
+        game.setSymbolPlayer2(symbolPlayer2);
+
         game.setStatus(gameStatus);
 
         return game;

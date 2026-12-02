@@ -112,7 +112,7 @@ public class GameServiceImpl implements GameService {
     // todo ap 5/10 mismatch between declared symbol in database and symbol in-game
 
     @Override
-    public Game updateAndGetUpdatedGame(MoveRequest moveRequest) throws GameOverException, WrongMoveException, GameWaitingException, WrongPlayerException {
+    public Game updateAndGetUpdatedGame(MoveRequest moveRequest) throws GameOverException, WrongMoveException, GameWaitingException, NotYourTurnException {
 
 
         Game gameFromDatabase = gameRepository.getGameByUUID(moveRequest.getGameUuid());
@@ -170,10 +170,10 @@ public class GameServiceImpl implements GameService {
 
             case TURN_PLAYER1:
 
-                UUID idPlayer1 = player1.getId();
+                UUID idPlayer1 = player1.getUUID();
 
                 if (!uuidWhoMadeRequest.equals(idPlayer1)) {
-                    throw new WrongPlayerException();
+                    throw new NotYourTurnException();
                 }
 
 
@@ -188,8 +188,8 @@ public class GameServiceImpl implements GameService {
             case TURN_PLAYER2:
 
 
-                if (!uuidWhoMadeRequest.equals(player2.getId())) {
-                    throw new WrongPlayerException();
+                if (!uuidWhoMadeRequest.equals(player2.getUUID())) {
+                    throw new NotYourTurnException();
                 }
 
 
@@ -262,7 +262,8 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public List<Game> getGamesList() {
-        return gameRepository.getAllGames();
+        List<Game> games = gameRepository.getAllGames();
+        return games;
     }
 
     @Override

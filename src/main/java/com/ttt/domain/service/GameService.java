@@ -11,7 +11,7 @@ public interface GameService {
 
     void saveGame(Game game);
 
-    Game updateAndGetUpdatedGame(MoveRequest moveRequest) throws GameOverException, WrongMoveException, GameWaitingException, WrongPlayerException;
+    Game updateAndGetUpdatedGame(MoveRequest moveRequest) throws GameOverException, WrongMoveException, GameWaitingException, NotYourTurnException;
 
     List<Game> getGamesList();
 

@@ -54,8 +54,7 @@ public class AuthController {
         String login = userService.getUserLoginByUuid(uuidAsString);
         FrontUser frontUser = new FrontUser(uuidAsString, login);
 
-        return ResponseEntity.ok(Map.of("uuidAsString", frontUser.getUuidAsString(),
-                                        "login", frontUser.getLogin()));
+        return ResponseEntity.ok(frontUser.toString());
 
     }
 }

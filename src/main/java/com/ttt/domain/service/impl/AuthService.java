@@ -65,6 +65,6 @@ public class AuthService {
             return null;
         }
 
-        return myUser.getId();
+        return myUser.getUUID();
     }
 }
