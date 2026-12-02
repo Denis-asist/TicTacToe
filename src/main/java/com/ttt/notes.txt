@@ -1,0 +1,16 @@
+
+
+
+
+
+
+
+
+
+browser <-> [controller <-> service <-> repositoryImpl <-> GameStorage]
+
+browser <-> [controller <-> service <-> jpaRepositoryPostgre] ---application.properties---> database
+
+browser <-> [controller <-> service <-> repositoryImpl <-> jparepositoryPostgre] ---application.properties---> database
+
+login/pass -> SignUpRequestDTO -> User --------> jpa

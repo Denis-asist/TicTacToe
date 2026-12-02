@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Крестики-нолики · элегантная версия</title>
+  <style>
+    /* ----- reset & базовые стили ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      background: #f4f7fc;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ----- основной контейнер (карточка) ----- */
+    .app {
+      max-width: 1280px;
+      width: 100%;
+      margin: 24px;
+      background: #ffffff;
+      border-radius: 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+
+    /* ----- сайдбар (список игр) ----- */
+    .sidebar {
+      width: 280px;
+      background: #f8fafc;
+      padding: 28px 20px;
+      border-right: 1px solid #e9edf2;
+      flex-shrink: 0;
+    }
+
+    .sidebar h2 {
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+
+    .sidebar .muted {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed #dce2eb;
+      padding-bottom: 12px;
+    }
+
+    .games-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 70vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .games-list li {
+      width: 100%;
+    }
+
+    .game-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      background: white;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      word-break: break-all;
+    }
+
+    .game-item:hover {
+      background: #f1f5f9;
+      border-color: #b9c7da;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+    }
+
+    .game-item.active {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px #3b82f6, 0 4px 8px rgba(59,130,246,0.08);
+    }
+
+    .game-item .uuid-badge {
+      font-weight: 400;
+      color: #475569;
+      font-size: 0.7rem;
+      background: #eef2f6;
+      padding: 2px 10px;
+      border-radius: 30px;
+      margin-left: auto;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+
+    /* ----- основная часть (игровое поле) ----- */
+    .content {
+      flex: 1;
+      padding: 32px 32px 36px;
+      min-width: 380px;
+      background: white;
+    }
+
+    .content h1 {
+      font-weight: 600;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .content h1 small {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #64748b;
+      margin-left: 8px;
+    }
+
+    .api-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #334155;
+      margin-top: 20px;
+      margin-bottom: 4px;
+    }
+
+    .api-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #d1d9e6;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      background: #fafcff;
+      transition: border 0.15s, box-shadow 0.15s;
+      margin-bottom: 16px;
+    }
+
+    .api-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 12px 0 20px;
+    }
+
+    .btn {
+      padding: 10px 22px;
+      border-radius: 40px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: #f1f4f9;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .btn-primary {
+      background: #1d4ed8;
+      color: white;
+      box-shadow: 0 4px 12px rgba(29,78,216,0.25);
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: scale(1.02);
+      box-shadow: 0 8px 18px rgba(29,78,216,0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    /* игровое поле */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 380px;
+      margin: 16px 0 20px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      font-size: 3.6rem;
+      font-weight: 600;
+      background: #f8fafc;
+      border: 2px solid #dce2ec;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: 0.1s ease;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px -2px rgba(0,0,0,0.02);
+    }
+
+    .cell:hover:not(:disabled) {
+      background: #eef3fa;
+      border-color: #94a3b8;
+      transform: scale(1.01);
+    }
+
+    .cell:disabled {
+      cursor: default;
+      opacity: 1;
+      color: #1e293b;
+      background: #f1f5f9;
+      border-color: #d1d9e6;
+    }
+
+    .status {
+      margin-top: 8px;
+      padding: 10px 16px;
+      background: #f1f5f9;
+      border-radius: 40px;
+      font-weight: 500;
+      display: inline-block;
+      font-size: 0.95rem;
+    }
+
+    .game-link {
+      margin-top: 14px;
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 40px;
+      border: 1px solid #e9edf2;
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+
+    .game-link a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .game-link a:hover {
+      text-decoration: underline;
+    }
+
+    .response-section {
+      margin-top: 24px;
+      border-top: 1px solid #eef2f6;
+      padding-top: 18px;
+    }
+
+    .response-section h3 {
+      font-weight: 500;
+      font-size: 1rem;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    pre {
+      background: #f1f5f9;
+      padding: 16px 20px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      overflow: auto;
+      max-height: 160px;
+      border: 1px solid #e2e8f0;
+      color: #1e293b;
+    }
+
+    /* адаптив */
+    @media (max-width: 760px) {
+      .app {
+        flex-direction: column;
+        border-radius: 24px;
+        margin: 12px;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e9edf2;
+        padding: 20px 18px;
+      }
+      .content {
+        padding: 24px 18px;
+        min-width: unset;
+      }
+      .board {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- сайдбар -->
+  <aside class="sidebar">
+    <h2>📋 Игры</h2>
+    <div class="muted">Нажмите на игру, чтобы загрузить</div>
+    <ul class="games-list" id="gamesList"></ul>
+  </aside>
+
+  <!-- основная часть -->
+  <main class="content">
+    <h1>❌⭕ Крестики-нолики <small>v2</small></h1>
+
+    <label class="api-label" for="apiUrl">🔗 Базовый URL API</label>
+    <input class="api-input" id="apiUrl" value="http://localhost:8080/game" />
+
+    <div class="controls">
+      <button class="btn btn-primary" id="sendBtn">📤 Отправить ход</button>
+      <button class="btn btn-outline" id="refreshBtn">🔄 Обновить список</button>
+    </div>
+
+    <!-- игровое поле -->
+    <div class="board" id="board"></div>
+    <div class="status" id="status">Готово</div>
+    <div class="game-link" id="gameLink"></div>
+
+    <!-- ответ сервера -->
+    <div class="response-section">
+      <h3>📦 Ответ сервера</h3>
+      <pre id="response">---</pre>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function() {
+    // ---- DOM refs ----
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const responseEl = document.getElementById('response');
+    const gameLinkEl = document.getElementById('gameLink');
+    const apiUrlEl = document.getElementById('apiUrl');
+    const gamesListEl = document.getElementById('gamesList');
+    const sendBtn = document.getElementById('sendBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    // ---- state ----
+    let currentUuid = null;
+    let board = [
+      [' ', ' ', ' '],
+      [' ', ' ', ' '],
+      [' ', ' ', ' ']
+    ];
+    let gamesCache = []; // для быстрого рендера списка
+
+    // ---- helpers ----
+    function getUuidFromUrl() {
+      const match = window.location.pathname.match(/^\/game\/([0-9a-fA-F-]+)$/);
+      return match ? match[1] : null;
+    }
+
+    function generateUuid() {
+      return crypto.randomUUID();
+    }
+
+    function ensureUuidInUrl() {
+      let uuid = getUuidFromUrl();
+      if (!uuid) {
+        uuid = generateUuid();
+        window.history.replaceState({}, '', /game/${uuid});
+      }
+      return uuid;
+    }
+
+    // ---- рендер доски ----
+    function renderBoard() {
+      boardEl.innerHTML = '';
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const btn = document.createElement('button');
+          btn.className = 'cell';
+          btn.textContent = board[r][c];
+          btn.disabled = board[r][c] !== ' ';
+          btn.onclick = () => {
+            // копируем и ставим X (имитация локального хода)
+            const newBoard = board.map(row => [...row]);
+            if (newBoard[r][c] === ' ') {
+              newBoard[r][c] = 'X';
+              board = newBoard;
+              renderBoard();
+            }
+          };
+          boardEl.appendChild(btn);
+        }
+      }
+    }
+
+    // ---- рендер списка игр ----
+    function renderGamesList(games) {
+      gamesCache = games || [];
+      gamesListEl.innerHTML = '';
+
+      if (!games || games.length === 0) {
+        const empty = document.createElement('li');
+        empty.style.padding = '12px 0';
+        empty.style.color = '#64748b';
+        empty.textContent = '✨ Нет сохранённых игр';
+        gamesListEl.appendChild(empty);
+        return;
+      }
+
+      games.forEach(game => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        const isActive = (game.uuid === currentUuid);
+        btn.className = 'game-item' + (isActive ? ' active' : '');
+
+        // отображаем имя или uuid
+        const displayName = game.name ? ${game.name} : game.uuid;
+        btn.innerHTML = ${displayName} <span class="uuid-badge">${game.uuid.slice(0,8)}</span>;
+
+        btn.onclick = () => loadGame(game.uuid);
+        li.appendChild(btn);
+        gamesListEl.appendChild(li);
+      });
+    }
+
+    // ---- загрузка списка игр с сервера ----
+    async function loadGamesList() {
+      const baseUrl = apiUrlEl.value.replace(/\/$/, '');
+      try {
+        const res = await fetch(baseUrl, { method: 'GET' });
+        const data = await res.json();
+        const games = Array.isArray(data) ? data : (data.games || []);
+        renderGamesList(games);
+      } catch (e) {
+        gamesListEl.innerHTML = '<li style="color:#b91c1c;">❌ Не удалось загрузить список</li>';
+      }
+    }
+
+    // ---- загрузка конкретной игры ----
+    async function loadGame(uuid) {
+      const baseUrl = apiUrlEl.value.replace(/\/$/, '');
+      try {
+        statusEl.textContent = '⏳ Загрузка...';
+        responseEl.textContent = '...';
+
+        const res = await fetch(${baseUrl}/${uuid}, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' }
+        });
+  const data = await res.json();
+        responseEl.textContent = JSON.stringify(data, null, 2);
+
+        currentUuid = uuid;
+        window.history.pushState({}, '', /game/${currentUuid});
+
+        // обновляем доску
+        if (data && data.game) {
+          board = data.game;
+        } else if (data && data.boardAsList) {
+          board = data.boardAsList;
+        } else {
+          // если структура не распознана — оставляем как есть
+        }
+        renderBoard();
+
+        // обновляем ссылку
+        gameLinkEl.innerHTML = 🔗 <a href="http://localhost:8080/game/${currentUuid}" target="_blank">http://localhost:8080/game/${currentUuid}</a>;
+
+        // подгружаем список (чтобы подсветить активную)
+        await loadGamesList();
+        statusEl.textContent = '✅ Игра загружена';
+      } catch (e) {
+        statusEl.textContent = '❌ Ошибка загрузки';
+        responseEl.textContent = String(e);
+      }
+    }
+
+    // ---- отправка хода (POST) ----
+    async function sendBoard() {
+      const baseUrl = apiUrlEl.value.replace(/\/$/, '');
+      if (!currentUuid) {
+        currentUuid = ensureUuidInUrl();
+      }
+
+      const payload = { boardAsList: board };
+
+      try {
+        statusEl.textContent = '⏳ Отправка...';
+        responseEl.textContent = '...';
+
+        const res = await fetch(${baseUrl}/${currentUuid}, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        responseEl.textContent = JSON.stringify(data, null, 2);
+
+        if (data && data.uuid) {
+          currentUuid = data.uuid;
+          window.history.pushState({}, '', /game/${currentUuid});
+        }
+
+        if (data && data.message) {
+          statusEl.textContent = data.message;
+        } else {
+          statusEl.textContent = '✅ Ответ получен';
+        }
+
+        if (data && data.boardAsList) {
+          board = data.boardAsList;
+        } else if (data && data.game) {
+          board = data.game;
+        }
+        renderBoard();
+
+        gameLinkEl.innerHTML = 🔗 <a href="http://localhost:8080/game/${currentUuid}" target="_blank">http://localhost:8080/game/${currentUuid}</a>;
+
+        // обновляем список (чтобы отобразить новые игры)
+        await loadGamesList();
+      } catch (e) {
+        statusEl.textContent = '❌ Ошибка запроса';
+        responseEl.textContent = String(e);
+      }
+    }
+
+    // ---- инициализация ----
+    function init() {
+      // UUID из URL или генерируем
+      currentUuid = ensureUuidInUrl();
+
+      // начальная доска
+      board = [
+        [' ', ' ', ' '],
+        [' ', ' ', ' '],
+        [' ', ' ', ' ']
+      ];
+      renderBoard();
+
+      gameLinkEl.innerHTML = 🔗 <a href="http://localhost:8080/game/${currentUuid}" target="_blank">http://localhost:8080/game/${currentUuid}</a>;
+
+      // загружаем список игр
+      loadGamesList().then(() => {
+        // если в URL есть uuid — загружаем игру
+        const uuidFromUrl = getUuidFromUrl();
+        if (uuidFromUrl) {
+          loadGame(uuidFromUrl);
+        }
+      });
+
+      // обработчики
+      sendBtn.addEventListener('click', sendBoard);
+      refreshBtn.addEventListener('click', loadGamesList);
+
+      // при изменении URL вручную (назад/вперёд) — подхватываем
+      window.addEventListener('popstate', () => {
+        const uuid = getUuidFromUrl();
+        if (uuid) {
+          loadGame(uuid);
+        } else {
+          // если UUID нет — создаём новый
+          currentUuid = ensureUuidInUrl();
+          board = [
+            [' ', ' ', ' '],
+            [' ', ' ', ' '],
+            [' ', ' ', ' ']
+          ];
+          renderBoard();
+          gameLinkEl.innerHTML = 🔗 <a href="http://localhost:8080/game/${currentUuid}" target="_blank">http://localhost:8080/game/${currentUuid}</a>;
+          loadGamesList();
+        }
+      });
+    }
+
+    // запуск
+    init();
+  })();
+</script>
+</body>
+</html>
