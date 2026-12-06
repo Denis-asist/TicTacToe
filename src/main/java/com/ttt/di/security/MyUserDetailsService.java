@@ -26,10 +26,6 @@ public class MyUserDetailsService implements UserDetailsService {
     }
 
     // todo ap 4/10 needed? remove?
-//    private Collection<? extends GrantedAuthority> loadAuthorities(MyUser u) {
-//        // например, из таблицы roles или из поля
-//        return List.of(new SimpleGrantedAuthority("ROLE_USER"));
-//    }
 }
 
 
